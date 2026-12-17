@@ -1,0 +1,107 @@
+@model ChamNha.Models.InventoryReportViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Báo cáo tồn kho";
+}
+
+<div class="admin-welcome">
+    <div>
+        <span class="eyebrow">THỐNG KÊ TÀI SẢN &amp; TỒN KHO</span>
+        <h2>Báo cáo tồn kho showroom</h2>
+        <p class="muted">Tổng hợp số lượng, đơn giá và giá trị tồn kho toàn hệ thống, hỗ trợ xuất ấn phẩm sẵn sàng in.</p>
+    </div>
+    <div class="export-bar">
+        <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "tonkho" })">Xuất Form Excel</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("XuatXml", new { loai = "tonkho" })">Xuất XML</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("TaiXslt", new { loai = "tonkho" })">Tải .xslt</a>
+        <form method="post" action="@Url.Action("TaoBaoCao")" style="margin:0">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-primary btn-sm" type="submit">Cập nhật bản báo cáo</button>
+        </form>
+        <a class="btn btn-light btn-sm" target="_blank" href="@Url.Content(Model.ReportUrl)">Mở bản in XSLT ↗</a>
+    </div>
+</div>
+
+@if (TempData["AdminMsg"] != null)
+{
+    <div class="admin-notice" role="status">@TempData["AdminMsg"]</div>
+}
+
+<section class="analytics-grid cols-3" aria-label="Tổng quan tồn kho">
+    <div class="analytics-card">
+        <div>
+            <span class="kpi-label">Tổng mẫu sản phẩm</span>
+            <strong class="kpi-value">@Model.Products.Count</strong>
+            <span class="kpi-sub">Đang kinh doanh tại showroom</span>
+        </div>
+        <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"></path></svg>
+        </span>
+    </div>
+    <div class="analytics-card">
+        <div>
+            <span class="kpi-label">Tổng số lượng tồn</span>
+            <strong class="kpi-value">@Model.TotalStock</strong>
+            <span class="kpi-sub">Đơn vị sản phẩm sẵn giao</span>
+        </div>
+        <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        </span>
+    </div>
+    <div class="analytics-card">
+        <div>
+            <span class="kpi-label">Tổng giá trị tồn kho</span>
+            <strong class="kpi-value" style="font-size:25px;color:var(--ad-brand);white-space:nowrap;">@Model.TotalValue.ToString("N0") ₫</strong>
+            <span class="kpi-sub">Bản in: @Model.ReportUrl</span>
+        </div>
+        <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10"></path><path d="M15 9.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2"></path></svg>
+        </span>
+    </div>
+</section>
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Chi tiết tồn kho theo từng mặt hàng</h3>
+            <p class="muted">Nhấn "Mở bản in báo cáo" ở góc trên để xem và in ấn tài liệu định dạng khổ A4.</p>
+        </div>
+        <span class="badge-pill badge-code">@Model.ReportUrl</span>
+    </div>
+    <div class="table-scroll">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Đơn giá</th>
+                    <th>Tồn kho</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model.Products)
+                {
+                    var stClass = product.SoLuongTon == 0 ? "badge-stock-out" : (product.SoLuongTon <= 6 ? "badge-stock-low" : "badge-stock-ok");
+                    <tr>
+                        <td><span class="badge-pill badge-code">@product.MaSP</span></td>
+                        <td>
+                            <div class="table-prod-cell">
+                                <img class="table-thumb" src="@Url.Action("HinhAnh", "Home", new { tenFile = product.HinhAnh })" alt="@product.TenSP" />
+                                <div>
+                                    <span class="table-prod-name">@product.TenSP</span>
+                                    <span class="table-prod-sub">@product.ChatLieu</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge-pill badge-cat">@product.DanhMuc</span></td>
+                        <td>@product.GiaBan.ToString("N0") ₫</td>
+                        <td><span class="badge-pill @stClass">@product.SoLuongTon sp</span></td>
+                        <td class="price-cell">@((product.GiaBan * product.SoLuongTon).ToString("N0")) ₫</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

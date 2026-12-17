@@ -1,0 +1,195 @@
+@model ChamNha.Models.XmlDocumentProductViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Kiểm kê & Tra cứu SKU";
+    var categories = Model.Products.Select(x => x.DanhMuc).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
+}
+
+<div class="lesson-head">
+    <div>
+        <span class="eyebrow">QUẢN TRỊ KHO VẬN &amp; KIỂM KÊ</span>
+        <h2>Kiểm kê &amp; Tra cứu nhanh mã SKU</h2>
+        <p class="muted">Tra cứu chính xác theo mã hàng, cập nhật nhanh thông số kỹ thuật, tồn kho và xem tình trạng kho dữ liệu.</p>
+    </div>
+</div>
+
+@if (TempData["XmlMessage"] != null)
+{
+    <div class="admin-notice" role="status">@TempData["XmlMessage"]</div>
+}
+
+<section class="lesson-card">
+    <details class="admin-collapse">
+        <summary>
+            <span>Nhập nhanh mã SKU mới vào kho hàng</span>
+            <span class="collapse-hint">+ Nhập mã mới</span>
+        </summary>
+        <form method="post" action="@Url.Action("ThemSanPhamXml")">
+            @Html.AntiForgeryToken()
+            <div class="product-form-grid cols-3">
+                <div class="field-item"><label>Mã SKU *</label><input name="MaSP" required placeholder="NT15" /></div>
+                <div class="field-item"><label>Tên sản phẩm *</label><input name="TenSP" required placeholder="Tên sản phẩm" /></div>
+                <div class="field-item">
+                    <label>Danh mục *</label>
+                    <select name="DanhMuc" required>
+                        @foreach (var category in categories)
+                        {
+                            <option value="@category">@category</option>
+                        }
+                    </select>
+                </div>
+                <div class="field-item"><label>Chất liệu *</label><input name="ChatLieu" required /></div>
+                <div class="field-item"><label>Kích thước *</label><input name="KichThuoc" required /></div>
+                <div class="field-item"><label>Màu sắc *</label><input name="MauSac" required /></div>
+                <div class="field-item"><label>Giá bán (VNĐ) *</label><input type="number" name="GiaBan" min="0" required /></div>
+                <div class="field-item"><label>Số lượng tồn *</label><input type="number" name="SoLuongTon" min="0" required /></div>
+                <div class="field-item"><label>Bảo hành *</label><input name="BaoHanh" required /></div>
+                <div class="field-item"><label>Xuất xứ *</label><input name="XuatXu" required /></div>
+                <div class="field-item"><label>Tên file ảnh</label><input name="HinhAnh" placeholder="VD: SofaDaBo.jpg" /></div>
+            </div>
+            <button class="btn btn-primary" type="submit">+ Lưu mã hàng mới</button>
+        </form>
+    </details>
+</section>
+
+<section class="lesson-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Kết quả tra cứu kho (@Model.Products.Count mã hàng)</h3>
+            <p class="muted">Nhập chính xác mã SKU để kiểm kê hoặc cập nhật nhanh thông số.</p>
+        </div>
+        <form class="toolbar" method="get" action="@Url.Action("TraCuuKho")">
+            <input name="maSP" value="@Model.SearchCode" placeholder="Nhập mã SKU (VD: NT01)..." />
+            <button class="btn btn-primary" type="submit">Tra cứu</button>
+            <a class="btn btn-light" href="@Url.Action("TraCuuKho")">Hiển thị tất cả</a>
+        </form>
+    </div>
+
+    <div class="table-scroll">
+        <table class="product-table">
+            <thead>
+                <tr>
+                    <th>Mã SKU</th>
+                    <th>Sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá bán</th>
+                    <th>Tồn kho</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model.Products)
+                {
+                    var stClass = product.SoLuongTon == 0 ? "badge-stock-out" : (product.SoLuongTon <= 6 ? "badge-stock-low" : "badge-stock-ok");
+                    <tr>
+                        <td><span class="badge-pill badge-code">@product.MaSP</span></td>
+                        <td>
+                            <div class="table-prod-cell">
+                                <img class="table-thumb" src="@Url.Action("HinhAnh", "Home", new { tenFile = product.HinhAnh })" alt="@product.TenSP" />
+                                <div>
+                                    <span class="table-prod-name">@product.TenSP</span>
+                                    <span class="table-prod-sub">@product.ChatLieu · @product.KichThuoc</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge-pill badge-cat">@product.DanhMuc</span></td>
+                        <td class="price-cell">@product.GiaBan.ToString("N0") ₫</td>
+                        <td><span class="badge-pill @stClass">@product.SoLuongTon sp</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button type="button"
+                                        class="btn btn-light btn-sm js-xml-edit"
+                                        data-masp="@product.MaSP"
+                                        data-tensp="@product.TenSP"
+                                        data-danhmuc="@product.DanhMuc"
+                                        data-chatlieu="@product.ChatLieu"
+                                        data-kichthuoc="@product.KichThuoc"
+                                        data-mausac="@product.MauSac"
+                                        data-giaban="@product.GiaBan"
+                                        data-soluongton="@product.SoLuongTon"
+                                        data-baohanh="@product.BaoHanh"
+                                        data-xuatxu="@product.XuatXu"
+                                        data-hinhanh="@product.HinhAnh">
+                                    Sửa nhanh
+                                </button>
+                                <form method="post" action="@Url.Action("XoaSanPhamXml")" style="margin:0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maSP" value="@product.MaSP" />
+                                    <button class="btn btn-danger-outline btn-sm" type="submit" onclick="return confirm('Xóa mã hàng @product.MaSP khỏi kho?');">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="lesson-card">
+    <h3>Nhật ký kiểm kê kho hàng</h3>
+    <div class="xml-output">@Model.ExecutionLog</div>
+</section>
+
+<!-- Modal cập nhật nhanh thông số SKU -->
+<div id="xmlEditModal" class="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="xmlEditHeading">
+    <div class="admin-modal">
+        <div class="admin-modal-head">
+            <h3 id="xmlEditHeading">Cập nhật thông số mã hàng</h3>
+            <button type="button" class="btn btn-light btn-sm" id="xmlEditClose">Đóng ×</button>
+        </div>
+        <form class="product-form" method="post" action="@Url.Action("SuaSanPhamXml")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="exMaSP" name="MaSP" />
+            <div class="field-item"><label>Tên sản phẩm</label><input id="exTenSP" name="TenSP" required /></div>
+            <div class="field-item"><label>Danh mục</label><input id="exDanhMuc" name="DanhMuc" required /></div>
+            <div class="field-item"><label>Chất liệu</label><input id="exChatLieu" name="ChatLieu" required /></div>
+            <div class="field-item"><label>Kích thước</label><input id="exKichThuoc" name="KichThuoc" required /></div>
+            <div class="field-item"><label>Màu sắc</label><input id="exMauSac" name="MauSac" required /></div>
+            <div class="field-item"><label>Giá bán (VNĐ)</label><input id="exGiaBan" type="number" name="GiaBan" min="0" required /></div>
+            <div class="field-item"><label>Số lượng tồn</label><input id="exSoLuongTon" type="number" name="SoLuongTon" min="0" required /></div>
+            <div class="field-item"><label>Bảo hành</label><input id="exBaoHanh" name="BaoHanh" required /></div>
+            <div class="field-item"><label>Xuất xứ</label><input id="exXuatXu" name="XuatXu" required /></div>
+            <div class="field-item"><label>Tên file ảnh</label><input id="exHinhAnh" name="HinhAnh" /></div>
+            <div class="wide head-actions" style="margin-top:8px;">
+                <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+                <button type="button" class="btn btn-light" id="xmlEditCancel">Hủy</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var modal = document.getElementById('xmlEditModal');
+        var heading = document.getElementById('xmlEditHeading');
+        var closeBtn = document.getElementById('xmlEditClose');
+        var cancelBtn = document.getElementById('xmlEditCancel');
+        if (!modal) return;
+
+        function closeModal() { modal.classList.remove('open'); }
+
+        document.querySelectorAll('.js-xml-edit').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var code = btn.getAttribute('data-masp') || '';
+                heading.textContent = 'Cập nhật nhanh mã hàng · ' + code;
+                document.getElementById('exMaSP').value = code;
+                document.getElementById('exTenSP').value = btn.getAttribute('data-tensp') || '';
+                document.getElementById('exDanhMuc').value = btn.getAttribute('data-danhmuc') || '';
+                document.getElementById('exChatLieu').value = btn.getAttribute('data-chatlieu') || '';
+                document.getElementById('exKichThuoc').value = btn.getAttribute('data-kichthuoc') || '';
+                document.getElementById('exMauSac').value = btn.getAttribute('data-mausac') || '';
+                document.getElementById('exGiaBan').value = btn.getAttribute('data-giaban') || '0';
+                document.getElementById('exSoLuongTon').value = btn.getAttribute('data-soluongton') || '0';
+                document.getElementById('exBaoHanh').value = btn.getAttribute('data-baohanh') || '';
+                document.getElementById('exXuatXu').value = btn.getAttribute('data-xuatxu') || '';
+                document.getElementById('exHinhAnh').value = btn.getAttribute('data-hinhanh') || '';
+                modal.classList.add('open');
+            });
+        });
+
+        closeBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    }());
+</script>

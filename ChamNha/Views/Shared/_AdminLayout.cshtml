@@ -1,0 +1,168 @@
+@{
+    Layout = null;
+    var act = (ViewContext.RouteData.Values["action"] as string ?? "index").ToLowerInvariant();
+    var role = Session["Role"] as string ?? "";
+    var roleLabel = Session["RoleLabel"] as string ?? ChamNha.Services.XmlCoreService.LayTenVaiTro(role);
+    var adminName = Session["UserName"] as string ?? "Nhân sự hệ thống";
+    var adminInitial = string.IsNullOrEmpty(adminName) ? "A" : adminName.Substring(0, 1).ToUpper();
+
+    var isAdmin = role == "Admin";
+    var canOrders = isAdmin || role == "Sales" || role == "Accountant";
+    var canCustomers = isAdmin || role == "Sales" || role == "Accountant";
+    var canVoucher = isAdmin || role == "Sales";
+    var canConsult = isAdmin || role == "Sales";
+    var canWarehouse = isAdmin || role == "Warehouse";
+    var canReport = isAdmin || role == "Warehouse" || role == "Accountant";
+    var canExport = isAdmin || role == "Sales" || role == "Warehouse" || role == "Accountant";
+    var canSqlView = isAdmin || role == "Accountant";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title — Admin Chạm Nhà</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/Admin.css")?v=20261217c" rel="stylesheet" />
+</head>
+<body>
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" href="@Url.Action("Index", "Admin")">
+                <span class="admin-brand-title">CHẠM <span>NHÀ</span></span>
+                <small>Hệ thống quản trị bán hàng</small>
+            </a>
+
+            <div class="side-label">Tổng quan</div>
+            <nav class="admin-nav">
+                <a class="@(act == "index" ? "active" : "")" href="@Url.Action("Index", "Admin")">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                    <span>Bảng điều khiển</span>
+                </a>
+            </nav>
+
+            @if (canOrders || canCustomers || canVoucher || canConsult)
+            {
+                <div class="side-label">Kinh doanh &amp; Khách hàng</div>
+                <nav class="admin-nav">
+                    @if (canOrders)
+                    {
+                        <a class="@(act == "donhang" ? "active" : "")" href="@Url.Action("DonHang", "Admin")">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="9" x2="17" y2="9"></line><line x1="7" y1="13" x2="13" y2="13"></line></svg>
+                            <span>Đơn hàng</span>
+                        </a>
+                    }
+                    @if (canCustomers)
+                    {
+                        <a class="@(act == "khachhang" ? "active" : "")" href="@Url.Action("KhachHang", "Admin")">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            <span>Khách hàng</span>
+                        </a>
+                    }
+                    @if (canVoucher)
+                    {
+                        <a class="@(act == "voucher" ? "active" : "")" href="@Url.Action("Voucher", "Admin")">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>
+                            <span>Khuyến mãi &amp; Voucher</span>
+                        </a>
+                    }
+                    @if (canConsult)
+                    {
+                        <a class="@(act == "tuvan" ? "active" : "")" href="@Url.Action("TuVan", "Admin")">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                            <span>Tư vấn &amp; Đánh giá</span>
+                        </a>
+                    }
+                </nav>
+            }
+
+            @if (canWarehouse)
+            {
+                <div class="side-label">Kho hàng &amp; Danh mục</div>
+                <nav class="admin-nav">
+                    <a class="@(act == "sanpham" || act == "suasanpham" ? "active" : "")" href="@Url.Action("SanPham", "Admin")">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"></path><polyline points="3 8 12 13 21 8"></polyline><line x1="12" y1="13" x2="12" y2="21"></line></svg>
+                        <span>Sản phẩm</span>
+                    </a>
+                    <a class="@(act == "danhmuc" ? "active" : "")" href="@Url.Action("DanhMuc", "Admin")">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h6l2 2h10v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"></path></svg>
+                        <span>Danh mục không gian</span>
+                    </a>
+                    <a class="@(act == "tracuukho" || act == "bai1" ? "active" : "")" href="@Url.Action("TraCuuKho", "Admin")">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <span>Kiểm kê &amp; Tra cứu SKU</span>
+                    </a>
+                </nav>
+            }
+
+            <div class="side-label">Báo cáo &amp; Hệ thống</div>
+            <nav class="admin-nav">
+                @if (canReport)
+                {
+                    <a class="@(act == "baocao" ? "active" : "")" href="@Url.Action("BaoCao", "Admin")">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                        <span>Báo cáo tồn kho</span>
+                    </a>
+                }
+                @if (canExport)
+                {
+                    <a class="@(act == "xuatdulieu" ? "active" : "")" href="@Url.Action("XuatDuLieu", "Admin")">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <span>Xuất dữ liệu &amp; Hóa đơn</span>
+                    </a>
+                }
+                @if (canSqlView)
+                {
+                    <a class="@(act == "sqlxml" ? "active" : "")" href="@Url.Action("SqlXml", "Admin")">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg>
+                        <span>Đồng bộ SQL Server</span>
+                    </a>
+                }
+                @if (isAdmin)
+                {
+                    <a class="@(act == "taikhoan" ? "active" : "")" href="@Url.Action("TaiKhoan", "Admin")">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"></circle><path d="M4 20v-1a7 7 0 0 1 14 0v1"></path></svg>
+                        <span>Tài khoản &amp; Phân quyền</span>
+                    </a>
+                }
+            </nav>
+
+            <div class="admin-sidebar-foot">
+                <a href="@Url.Action("Index", "Home")">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>
+                    <span>Xem giao diện cửa hàng</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-header">
+                <div class="admin-header-left">
+                    <h1>@ViewBag.Title</h1>
+                </div>
+                <div class="admin-header-actions">
+                    <a class="header-link-subtle" href="@Url.Action("Index", "Home")">← Cửa hàng</a>
+                    <a class="header-link-subtle" href="@Url.Action("Logout", "Account")">Đăng xuất</a>
+                    <div class="admin-user">
+                        <span class="admin-avatar">@adminInitial</span>
+                        <div class="admin-user-meta">
+                            <span>@adminName</span>
+                            <small class="admin-role-tag">@roleLabel</small>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                @if (TempData["AdminError"] != null)
+                {
+                    <div class="admin-notice admin-notice-error" role="alert">@TempData["AdminError"]</div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+</body>
+</html>
