@@ -1,0 +1,101 @@
+@model ChamNha.Models.AdminProductsViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Danh mục không gian";
+    var query = ViewBag.DanhMucQuery as string ?? "";
+    var sort = ViewBag.DanhMucSort as string ?? "name-asc";
+    var page = (int)ViewBag.DanhMucPage;
+    var totalPages = (int)ViewBag.DanhMucTotalPages;
+}
+
+<div class="lesson-head">
+    <div>
+        <span class="eyebrow">PHÂN LOẠI KHÔNG GIAN SỐNG</span>
+        <h2>Quản lý danh mục nội thất</h2>
+        <p class="muted">Thêm mới, đổi tên đồng bộ cho sản phẩm, sắp xếp và quản lý các nhóm không gian trên showroom.</p>
+    </div>
+    <div class="export-bar">
+        <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "danhmuc" })">Xuất Excel</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("XuatXml", new { loai = "danhmuc" })">Xuất XML</a>
+    </div>
+</div>
+
+@if (TempData["AdminMsg"] != null)
+{
+    <div class="admin-notice" role="status">@TempData["AdminMsg"]</div>
+}
+
+<div class="lesson-grid">
+    <section class="admin-card">
+        <h3>Thêm danh mục không gian mới</h3>
+        <form class="category-form" method="post" action="@Url.Action("ThemDanhMuc")">
+            @Html.AntiForgeryToken()
+            <input name="tenDanhMuc" required placeholder="VD: Phòng Trẻ Em, Ban Công..." />
+            <button class="btn btn-primary" type="submit">+ Thêm danh mục</button>
+        </form>
+    </section>
+
+    <section class="admin-card">
+        <h3>Tìm kiếm &amp; sắp xếp</h3>
+        <form class="search-form" method="get" action="@Url.Action("DanhMuc")">
+            <input name="q" value="@query" placeholder="Tìm tên danh mục..." />
+            <select name="sapXep">
+                <option value="name-asc" @(sort == "name-asc" ? "selected" : "")>Tên A – Z</option>
+                <option value="name-desc" @(sort == "name-desc" ? "selected" : "")>Tên Z – A</option>
+            </select>
+            <button class="btn btn-dark" type="submit">Lọc</button>
+            <a class="btn btn-light" href="@Url.Action("DanhMuc")">Đặt lại</a>
+        </form>
+    </section>
+</div>
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Danh mục hiện có</h3>
+            <p class="muted">Hiển thị trang @page / @totalPages · Khi đổi tên, toàn bộ sản phẩm thuộc danh mục sẽ tự động cập nhật.</p>
+        </div>
+    </div>
+
+    <div class="category-list">
+        @{ var index = (page - 1) * 6; }
+        @foreach (var category in Model.Categories)
+        {
+            index++;
+            var count = Model.Products.Count(x => x.DanhMuc == category);
+            var categoryCode = "DM" + index.ToString("D3");
+            <div class="category-item">
+                <div class="category-info">
+                    <span class="badge-pill badge-code">@categoryCode</span>
+                    <b>@category</b>
+                    <small>@count sản phẩm thuộc không gian này</small>
+                </div>
+                <div class="category-actions">
+                    <form method="post" action="@Url.Action("SuaDanhMuc")">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="tenCu" value="@category" />
+                        <input name="tenMoi" value="@category" required aria-label="Đổi tên danh mục" />
+                        <button class="btn btn-light btn-sm" type="submit">Lưu</button>
+                    </form>
+                    <form method="post" action="@Url.Action("XoaDanhMuc")">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="tenDanhMuc" value="@category" />
+                        <button class="btn btn-danger-outline btn-sm" type="submit" onclick="return confirm('Xóa danh mục @category?');">Xóa</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="admin-pagination">
+        @if (page > 1)
+        {
+            <a class="btn btn-light btn-sm" href="@Url.Action("DanhMuc", new { q = query, sapXep = sort, page = page - 1 })">‹ Trang trước</a>
+        }
+        <span>Trang <strong>@page</strong> / @totalPages</span>
+        @if (page < totalPages)
+        {
+            <a class="btn btn-light btn-sm" href="@Url.Action("DanhMuc", new { q = query, sapXep = sort, page = page + 1 })">Trang sau ›</a>
+        }
+    </div>
+</section>

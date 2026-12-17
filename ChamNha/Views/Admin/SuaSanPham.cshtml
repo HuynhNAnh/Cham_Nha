@@ -1,0 +1,61 @@
+@model ChamNha.Models.SanPham
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Sửa sản phẩm " + Model.MaSP;
+    var categories = ViewBag.DanhMucs as List<string> ?? new List<string>();
+}
+
+<div class="section-heading">
+    <div>
+        <span class="eyebrow">CHỈNH SỬA SẢN PHẨM</span>
+        <h2>Cập nhật thông tin @Model.MaSP</h2>
+        <p class="muted">Thay đổi sẽ được lưu trực tiếp vào tệp sanpham.xml.</p>
+    </div>
+    <div class="head-actions">
+        <a class="btn btn-light" href="@Url.Action("SanPham")">← Quay lại danh sách</a>
+    </div>
+</div>
+
+<div class="admin-card" style="max-width:980px;">
+    <div class="edit-preview-banner">
+        <img src="@Url.Action("HinhAnh", "Home", new { tenFile = Model.HinhAnh })" alt="@Model.TenSP" />
+        <div>
+            <span class="badge-pill badge-code">@Model.MaSP</span>
+            <h3 style="margin:6px 0 2px;">@Model.TenSP</h3>
+            <p class="muted">@Model.DanhMuc · Giá hiện tại: <strong style="color:var(--ad-brand)">@Model.GiaBan.ToString("N0") ₫</strong></p>
+        </div>
+    </div>
+
+    <form method="post" action="@Url.Action("SuaSanPham")" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="MaSP" value="@Model.MaSP" />
+
+        <div class="product-form-grid">
+            <div class="field-item"><label>Mã sản phẩm</label><input value="@Model.MaSP" disabled /></div>
+            <div class="field-item"><label>Tên sản phẩm</label><input name="TenSP" value="@Model.TenSP" required /></div>
+            <div class="field-item">
+                <label>Danh mục</label>
+                <select name="DanhMuc" required>
+                    @foreach (var category in categories)
+                    {
+                        <option value="@category" @(category == Model.DanhMuc ? "selected" : "")>@category</option>
+                    }
+                </select>
+            </div>
+            <div class="field-item"><label>Chất liệu</label><input name="ChatLieu" value="@Model.ChatLieu" required /></div>
+            <div class="field-item"><label>Kích thước</label><input name="KichThuoc" value="@Model.KichThuoc" required /></div>
+            <div class="field-item"><label>Màu sắc</label><input name="MauSac" value="@Model.MauSac" required /></div>
+            <div class="field-item"><label>Giá bán (VNĐ)</label><input type="number" name="GiaBan" value="@Model.GiaBan" min="0" required /></div>
+            <div class="field-item"><label>Số lượng tồn</label><input type="number" name="SoLuongTon" value="@Model.SoLuongTon" min="0" required /></div>
+            <div class="field-item"><label>Bảo hành</label><input name="BaoHanh" value="@Model.BaoHanh" required /></div>
+            <div class="field-item"><label>Xuất xứ</label><input name="XuatXu" value="@Model.XuatXu" required /></div>
+            <div class="field-item"><label>Tệp hình ảnh hiện tại</label><input name="HinhAnh" value="@Model.HinhAnh" /></div>
+            <div class="field-item"><label>Tải ảnh mới thay thế (.jpg, .png, .webp)</label><input class="file-input-box" type="file" name="HinhAnhFile" accept=".jpg,.jpeg,.png,.webp" /></div>
+        </div>
+
+        <div class="head-actions">
+            <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+            <a class="btn btn-light" href="@Url.Action("SanPham")">Hủy</a>
+        </div>
+    </form>
+</div>

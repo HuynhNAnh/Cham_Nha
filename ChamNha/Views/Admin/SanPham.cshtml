@@ -1,0 +1,147 @@
+@model ChamNha.Models.AdminProductsViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Quản lý sản phẩm";
+}
+
+<div class="admin-welcome">
+    <div>
+        <span class="eyebrow">QUẢN LÝ KHO HÀNG &amp; SẢN PHẨM</span>
+        <h2>Danh mục sản phẩm showroom</h2>
+        <p class="muted">Thêm mới, tải ảnh sản phẩm, cập nhật giá bán và theo dõi số lượng tồn kho.</p>
+    </div>
+    <div class="export-bar">
+        <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "sanpham" })">Xuất Excel</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("XuatXml", new { loai = "sanpham" })">Xuất XML</a>
+        <a class="btn btn-light btn-sm" target="_blank" href="@Url.Action("XemXslt", new { loai = "sanpham" })">Xem XSLT ↗</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("TaiXslt", new { loai = "sanpham" })">Tải .xslt</a>
+    </div>
+</div>
+
+@if (TempData["AdminMsg"] != null)
+{
+    <div class="admin-notice" role="status">@TempData["AdminMsg"]</div>
+}
+
+<section class="admin-card">
+    <details class="admin-collapse">
+        <summary>
+            <span>Thêm sản phẩm mới vào showroom</span>
+            <span class="collapse-hint">+ Mở biểu mẫu thêm</span>
+        </summary>
+
+        <form method="post" action="@Url.Action("ThemSanPham")" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="product-form-grid cols-3">
+                <div class="field-item"><label>Mã sản phẩm *</label><input name="MaSP" required placeholder="VD: NT15" /></div>
+                <div class="field-item"><label>Tên sản phẩm *</label><input name="TenSP" required placeholder="Tên thiết kế nội thất" /></div>
+                <div class="field-item">
+                    <label>Danh mục không gian *</label>
+                    <select name="DanhMuc" required>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category">@category</option>
+                        }
+                    </select>
+                </div>
+                <div class="field-item"><label>Chất liệu *</label><input name="ChatLieu" required placeholder="Gỗ sồi tự nhiên..." /></div>
+                <div class="field-item"><label>Kích thước *</label><input name="KichThuoc" required placeholder="180 x 90 x 75 cm" /></div>
+                <div class="field-item"><label>Màu sắc *</label><input name="MauSac" required placeholder="Nâu óc chó..." /></div>
+                <div class="field-item"><label>Giá bán (VNĐ) *</label><input type="number" name="GiaBan" min="0" required placeholder="5000000" /></div>
+                <div class="field-item"><label>Số lượng tồn *</label><input type="number" name="SoLuongTon" min="0" required placeholder="10" /></div>
+                <div class="field-item"><label>Bảo hành *</label><input name="BaoHanh" required placeholder="24 tháng" /></div>
+                <div class="field-item"><label>Xuất xứ *</label><input name="XuatXu" required placeholder="Việt Nam" /></div>
+                <div class="field-item"><label>Tên file ảnh có sẵn</label><input name="HinhAnh" placeholder="VD: SofaDaBo.jpg" /></div>
+                <div class="field-item"><label>Hoặc tải ảnh từ máy (.jpg, .png, .webp)</label><input class="file-input-box" type="file" name="HinhAnhFile" accept=".jpg,.jpeg,.png,.webp" /></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Lưu sản phẩm mới</button>
+        </form>
+    </details>
+</section>
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Danh sách sản phẩm (@Model.Products.Count)</h3>
+            <p class="muted">Tìm nhanh theo mã, tên sản phẩm hoặc lọc theo danh mục không gian.</p>
+        </div>
+        <div class="toolbar">
+            <select id="adminCatFilter" aria-label="Lọc theo danh mục">
+                <option value="">Tất cả danh mục</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.ToLowerInvariant()">@cat</option>
+                }
+            </select>
+            <input id="adminProdSearch" type="search" placeholder="Tìm nhanh mã, tên, chất liệu..." aria-label="Tìm nhanh sản phẩm" />
+        </div>
+    </div>
+
+    <div class="table-scroll">
+        <table class="admin-table" id="adminProdTable">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá bán</th>
+                    <th>Tồn kho</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model.Products)
+                {
+                    var stockClass = product.SoLuongTon == 0 ? "badge-stock-out" : (product.SoLuongTon <= 6 ? "badge-stock-low" : "badge-stock-ok");
+                    var stockText = product.SoLuongTon == 0 ? "Hết hàng" : product.SoLuongTon + " sp";
+                    <tr data-cat="@((product.DanhMuc ?? "").ToLowerInvariant())" data-search="@((product.MaSP + " " + product.TenSP + " " + product.DanhMuc + " " + product.ChatLieu).ToLowerInvariant())">
+                        <td><span class="badge-pill badge-code">@product.MaSP</span></td>
+                        <td>
+                            <div class="table-prod-cell">
+                                <img class="table-thumb" src="@Url.Action("HinhAnh", "Home", new { tenFile = product.HinhAnh })" alt="@product.TenSP" />
+                                <div>
+                                    <span class="table-prod-name">@product.TenSP</span>
+                                    <span class="table-prod-sub">@product.ChatLieu · @product.MauSac</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge-pill badge-cat">@product.DanhMuc</span></td>
+                        <td class="price-cell">@product.GiaBan.ToString("N0") ₫</td>
+                        <td><span class="badge-pill @stockClass">@stockText</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-light btn-sm" target="_blank" href="@Url.Action("ChiTiet", "Home", new { maSP = product.MaSP })">Xem</a>
+                                <a class="btn btn-light btn-sm" href="@Url.Action("SuaSanPham", new { maSP = product.MaSP })">Sửa</a>
+                                <a class="btn btn-danger-outline btn-sm" href="@Url.Action("XoaSanPham", new { maSP = product.MaSP })" onclick="return confirm('Xác nhận xóa sản phẩm @product.MaSP?');">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+    (function () {
+        var input = document.getElementById('adminProdSearch');
+        var catSelect = document.getElementById('adminCatFilter');
+        var rows = document.querySelectorAll('#adminProdTable tbody tr');
+        if (!input || !catSelect) return;
+
+        function applyFilter() {
+            var kw = input.value.trim().toLowerCase();
+            var cat = catSelect.value;
+            rows.forEach(function (row) {
+                var hay = row.getAttribute('data-search') || '';
+                var rCat = row.getAttribute('data-cat') || '';
+                var matchKw = !kw || hay.indexOf(kw) !== -1;
+                var matchCat = !cat || rCat === cat;
+                row.style.display = (matchKw && matchCat) ? '' : 'none';
+            });
+        }
+
+        input.addEventListener('input', applyFilter);
+        catSelect.addEventListener('change', applyFilter);
+    }());
+</script>
