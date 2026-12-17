@@ -1,0 +1,210 @@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Xuất dữ liệu & Hóa đơn";
+    var orders = ViewBag.Orders as List<ChamNha.Models.OrderSummaryViewModel> ?? new List<ChamNha.Models.OrderSummaryViewModel>();
+    var defaultOrderId = orders.Count > 0 ? orders[0].MaDH : "";
+    var role = Session["Role"] as string ?? "";
+    var canSalesExport = role == "Admin" || role == "Accountant" || role == "Sales";
+    var canWarehouseExport = role == "Admin" || role == "Accountant" || role == "Warehouse";
+}
+
+<div class="admin-welcome">
+    <div>
+        <span class="eyebrow">TRUNG TÂM XUẤT BÁO CÁO &amp; ẤN PHẨM</span>
+        <h2>Xuất Form Excel, XML &amp; XSLT</h2>
+        <p class="muted">Tải nhanh biểu mẫu Excel định dạng sẵn, tệp dữ liệu XML chuẩn UTF-8, báo cáo XSLT in ấn và file mẫu .xslt cho mọi phân hệ.</p>
+    </div>
+</div>
+
+@if (canSalesExport)
+{
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Xuất Hóa đơn bán hàng theo mã đơn</h3>
+            <p class="muted">Chọn đơn hàng cần xuất biểu mẫu kế toán Excel (.xls), hóa đơn XML hoặc bản in hóa đơn XSLT.</p>
+        </div>
+    </div>
+
+    @if (orders.Count == 0)
+    {
+        <div class="empty-box">Chưa có đơn hàng nào để xuất hóa đơn.</div>
+    }
+    else
+    {
+        <div class="order-form" style="align-items:center;">
+            <div>
+                <label for="invoiceExportSelect">Chọn mã đơn hàng</label>
+                <select id="invoiceExportSelect">
+                    @foreach (var o in orders)
+                    {
+                        <option value="@o.MaDH">@o.MaDH — @o.TenKhachHang (@o.TongThanhToan.ToString("N0") ₫ · @o.TrangThai)</option>
+                    }
+                </select>
+            </div>
+            <div class="export-bar" style="padding-top:20px;">
+                <a id="invBtnExcel" class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "hoadon", maDH = defaultOrderId })">Form Excel (.xls)</a>
+                <a id="invBtnXml" class="btn btn-primary btn-sm" href="@Url.Action("XuatXml", new { loai = "hoadon", maDH = defaultOrderId })">Xuất XML (.xml)</a>
+                <a id="invBtnXsltView" class="btn btn-dark btn-sm" target="_blank" href="@Url.Action("XemXslt", new { loai = "hoadon", maDH = defaultOrderId })">Xem XSLT (In ấn) ↗</a>
+                <a class="btn btn-light btn-sm" href="@Url.Action("TaiXslt", new { loai = "hoadon" })">Tải mẫu .xslt</a>
+            </div>
+        </div>
+    }
+</section>
+}
+
+<div class="export-grid">
+    @if (canWarehouseExport)
+    {
+    <article class="export-card">
+        <div class="export-card-head">
+            <div>
+                <span class="eyebrow">KHO HÀNG</span>
+                <h3>Danh sách sản phẩm showroom</h3>
+                <p>Đầy đủ mã SKU, tên, danh mục, chất liệu, kích thước, màu sắc, giá bán, tồn kho và bảo hành.</p>
+            </div>
+            <span class="badge-pill badge-cat">@ViewBag.ProductCount sản phẩm</span>
+        </div>
+        <div class="export-actions">
+            <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "sanpham" })">Form Excel (.xls)</a>
+            <a class="btn btn-primary btn-sm" href="@Url.Action("XuatXml", new { loai = "sanpham" })">Xuất XML</a>
+            <a class="btn btn-dark btn-sm" target="_blank" href="@Url.Action("XemXslt", new { loai = "sanpham" })">Xem XSLT ↗</a>
+            <a class="btn btn-light btn-sm" href="@Url.Action("TaiXslt", new { loai = "sanpham" })">Tải .xslt</a>
+        </div>
+    </article>
+
+    <article class="export-card">
+        <div class="export-card-head">
+            <div>
+                <span class="eyebrow">TÀI SẢN &amp; TỒN KHO</span>
+                <h3>Báo cáo tồn kho tổng hợp</h3>
+                <p>Thống kê chi tiết đơn giá, số lượng tồn, thành tiền từng mặt hàng và tổng giá trị tài sản kho.</p>
+            </div>
+            <span class="badge-pill badge-cat">@ViewBag.ProductCount mặt hàng</span>
+        </div>
+        <div class="export-actions">
+            <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "tonkho" })">Form Excel (.xls)</a>
+            <a class="btn btn-primary btn-sm" href="@Url.Action("XuatXml", new { loai = "tonkho" })">Xuất XML</a>
+            <a class="btn btn-dark btn-sm" target="_blank" href="@Url.Action("XemXslt", new { loai = "tonkho" })">Xem XSLT ↗</a>
+            <a class="btn btn-light btn-sm" href="@Url.Action("TaiXslt", new { loai = "tonkho" })">Tải .xslt</a>
+        </div>
+    </article>
+
+    <article class="export-card">
+        <div class="export-card-head">
+            <div>
+                <span class="eyebrow">CẤU TRÚC KHÔNG GIAN</span>
+                <h3>Danh mục không gian nội thất</h3>
+                <p>Thống kê số mẫu thiết kế, số lượng tồn và giá trị hàng hóa theo từng không gian phòng.</p>
+            </div>
+            <span class="badge-pill badge-cat">@ViewBag.CategoryCount danh mục</span>
+        </div>
+        <div class="export-actions">
+            <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "danhmuc" })">Form Excel (.xls)</a>
+            <a class="btn btn-primary btn-sm" href="@Url.Action("XuatXml", new { loai = "danhmuc" })">Xuất XML</a>
+        </div>
+    </article>
+    }
+
+    @if (canSalesExport)
+    {
+    <article class="export-card">
+        <div class="export-card-head">
+            <div>
+                <span class="eyebrow">BÁN HÀNG</span>
+                <h3>Báo cáo danh sách đơn hàng</h3>
+                <p>Tổng hợp toàn bộ đơn hàng, thông tin người nhận, phương thức thanh toán, trạng thái và doanh thu.</p>
+            </div>
+            <span class="badge-pill badge-cat">@orders.Count đơn hàng</span>
+        </div>
+        <div class="export-actions">
+            <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "donhang" })">Form Excel (.xls)</a>
+            <a class="btn btn-primary btn-sm" href="@Url.Action("XuatXml", new { loai = "donhang" })">Xuất XML</a>
+            <a class="btn btn-dark btn-sm" target="_blank" href="@Url.Action("XemXslt", new { loai = "donhang" })">Xem XSLT ↗</a>
+            <a class="btn btn-light btn-sm" href="@Url.Action("TaiXslt", new { loai = "donhang" })">Tải .xslt</a>
+        </div>
+    </article>
+
+    <article class="export-card">
+        <div class="export-card-head">
+            <div>
+                <span class="eyebrow">CRM · THÀNH VIÊN</span>
+                <h3>Danh sách khách hàng &amp; Phân hạng</h3>
+                <p>Hồ sơ liên hệ, hạng thành viên (VIP / Thân thiết / Thành viên), số đơn và tổng chi tiêu.</p>
+            </div>
+            <span class="badge-pill badge-cat">@ViewBag.CustomerCount khách hàng</span>
+        </div>
+        <div class="export-actions">
+            <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "khachhang" })">Form Excel (.xls)</a>
+            <a class="btn btn-primary btn-sm" href="@Url.Action("XuatXml", new { loai = "khachhang" })">Xuất XML</a>
+            <a class="btn btn-dark btn-sm" target="_blank" href="@Url.Action("XemXslt", new { loai = "khachhang" })">Xem XSLT ↗</a>
+            <a class="btn btn-light btn-sm" href="@Url.Action("TaiXslt", new { loai = "khachhang" })">Tải .xslt</a>
+        </div>
+    </article>
+
+    <article class="export-card">
+        <div class="export-card-head">
+            <div>
+                <span class="eyebrow">MARKETING</span>
+                <h3>Chương trình khuyến mãi &amp; Voucher</h3>
+                <p>Danh sách mã giảm giá, mức ưu đãi, điều kiện áp dụng, lượt còn lại và trạng thái hoạt động.</p>
+            </div>
+            <span class="badge-pill badge-cat">@ViewBag.VoucherCount mã ưu đãi</span>
+        </div>
+        <div class="export-actions">
+            <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "voucher" })">Form Excel (.xls)</a>
+            <a class="btn btn-primary btn-sm" href="@Url.Action("XuatXml", new { loai = "voucher" })">Xuất XML</a>
+        </div>
+    </article>
+
+    <article class="export-card">
+        <div class="export-card-head">
+            <div>
+                <span class="eyebrow">CHĂM SÓC KHÁCH HÀNG</span>
+                <h3>Lịch hẹn tư vấn Showroom</h3>
+                <p>Danh sách khách đăng ký tư vấn không gian sống kèm số điện thoại, nhu cầu và tiến độ liên hệ.</p>
+            </div>
+            <span class="badge-pill badge-cat">@ViewBag.ConsultCount yêu cầu</span>
+        </div>
+        <div class="export-actions">
+            <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "tuvan" })">Form Excel (.xls)</a>
+            <a class="btn btn-primary btn-sm" href="@Url.Action("XuatXml", new { loai = "tuvan" })">Xuất XML</a>
+        </div>
+    </article>
+
+    <article class="export-card">
+        <div class="export-card-head">
+            <div>
+                <span class="eyebrow">PHẢN HỒI SẢN PHẨM</span>
+                <h3>Đánh giá sao từ khách hàng</h3>
+                <p>Toàn bộ lượt chấm sao (1–5 sao) và nhận xét sản phẩm từ khách hàng để tổng hợp chất lượng.</p>
+            </div>
+            <span class="badge-pill badge-cat">@ViewBag.ReviewCount đánh giá</span>
+        </div>
+        <div class="export-actions">
+            <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "danhgia" })">Form Excel (.xls)</a>
+            <a class="btn btn-primary btn-sm" href="@Url.Action("XuatXml", new { loai = "danhgia" })">Xuất XML</a>
+        </div>
+    </article>
+    }
+</div>
+
+<script>
+    (function () {
+        var sel = document.getElementById('invoiceExportSelect');
+        if (!sel) return;
+        var excel = document.getElementById('invBtnExcel');
+        var xml = document.getElementById('invBtnXml');
+        var xslt = document.getElementById('invBtnXsltView');
+        var baseExcel = '@Url.Action("XuatExcel", new { loai = "hoadon" })';
+        var baseXml = '@Url.Action("XuatXml", new { loai = "hoadon" })';
+        var baseXslt = '@Url.Action("XemXslt", new { loai = "hoadon" })';
+
+        sel.addEventListener('change', function () {
+            var code = encodeURIComponent(sel.value);
+            if (excel) excel.href = baseExcel + '&maDH=' + code;
+            if (xml) xml.href = baseXml + '&maDH=' + code;
+            if (xslt) xslt.href = baseXslt + '&maDH=' + code;
+        });
+    }());
+</script>
