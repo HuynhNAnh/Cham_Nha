@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LienHes>
+  <LienHe>
+    <MaLH>LH01</MaLH>
+    <HoTen>Hoàng Thị Mai</HoTen>
+    <SoDienThoai>0905 771 882</SoDienThoai>
+    <KhongGian>Phòng khách (Sofa, bàn trà)</KhongGian>
+    <GhiChu>Cần tư vấn bộ sofa da và bàn trà cho căn hộ 85m² tại Sơn Trà, dự kiến nhận nhà cuối tháng.</GhiChu>
+    <NgayGui>14/12/2026 09:30</NgayGui>
+    <TrangThai>Chờ tư vấn</TrangThai>
+  </LienHe>
+  <LienHe>
+    <MaLH>LH02</MaLH>
+    <HoTen>Đoàn Quang Minh</HoTen>
+    <SoDienThoai>0913 442 109</SoDienThoai>
+    <KhongGian>Phòng ăn &amp; Bếp</KhongGian>
+    <GhiChu>Muốn đặt lịch ghé showroom xem trực tiếp mẫu bàn ăn gỗ óc chó 6 ghế vào chiều thứ 7.</GhiChu>
+    <NgayGui>15/12/2026 15:10</NgayGui>
+    <TrangThai>Đã liên hệ</TrangThai>
+  </LienHe>
+</LienHes>

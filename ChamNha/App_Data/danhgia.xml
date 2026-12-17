@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DanhGias>
+  <DanhGia>
+    <MaDG>DG01</MaDG>
+    <MaSP>NT01</MaSP>
+    <TenKhachHang>Nguyễn An Khang</TenKhachHang>
+    <SoSao>5</SoSao>
+    <NoiDung>Da bò thật rất mềm và mát, đường may tinh xảo. Đội ngũ Chạm Nhà giao và lắp đặt cẩn thận đúng giờ.</NoiDung>
+    <NgayDanhGia>18/11/2026</NgayDanhGia>
+  </DanhGia>
+  <DanhGia>
+    <MaDG>DG02</MaDG>
+    <MaSP>NT02</MaSP>
+    <TenKhachHang>Trần Minh Thư</TenKhachHang>
+    <SoSao>5</SoSao>
+    <NoiDung>Vân gỗ óc chó cực kỳ sang, lên phòng ăn nhìn ấm cúng hẳn. Ghế ngồi chắc chắn và êm lưng.</NoiDung>
+    <NgayDanhGia>22/11/2026</NgayDanhGia>
+  </DanhGia>
+  <DanhGia>
+    <MaDG>DG03</MaDG>
+    <MaSP>NT03</MaSP>
+    <TenKhachHang>Phạm Ngọc Lan</TenKhachHang>
+    <SoSao>4</SoSao>
+    <NoiDung>Giường nỉ nhung màu xám ghi rất nhã nhặn, dễ phối rèm cửa. Rất hài lòng với chất lượng hoàn thiện.</NoiDung>
+    <NgayDanhGia>28/11/2026</NgayDanhGia>
+  </DanhGia>
+  <DanhGia>
+    <MaDG>DG04</MaDG>
+    <MaSP>NT05</MaSP>
+    <TenKhachHang>Lê Hoàng Nam</TenKhachHang>
+    <SoSao>5</SoSao>
+    <NoiDung>Mặt đá marble vân tự nhiên đẹp, chân inox mạ vàng sáng bóng không bị xước. Giá rất hợp lý.</NoiDung>
+    <NgayDanhGia>03/12/2026</NgayDanhGia>
+  </DanhGia>
+</DanhGias>

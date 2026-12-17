@@ -1,0 +1,41 @@
+﻿@{
+    ViewBag.Title = "Câu chuyện thương hiệu";
+}
+
+<div class="breadcrumb">
+    <a href="@Url.Action("Index", "Home")">Trang chủ</a>
+    <span class="breadcrumb-sep">/</span>
+    <span class="breadcrumb-current">Giới thiệu</span>
+</div>
+
+<section class="editorial-hero">
+    <div class="editorial-hero-body">
+        <span class="eyebrow">VỀ CHẠM NHÀ</span>
+        <h1>Chạm vào gỗ ấm,<br />chạm vào cảm xúc sống</h1>
+        <p>Chạm Nhà được sinh ra từ niềm tin rằng một ngôi nhà đẹp không cần quá nhiều đồ đạc — chỉ cần những thiết kế đủ tinh tế, bền bỉ theo năm tháng và phù hợp với nhịp sống gia đình Việt.</p>
+        <div>
+            <a class="btn primary" href="@Url.Action("Index", "Home")">Xem bộ sưu tập</a>
+        </div>
+    </div>
+    <div class="editorial-hero-media">
+        <img src="@Url.Action("HinhAnh", "Home", new { tenFile = "BanAnGoOcCho.jpg" })" alt="Showroom Nội Thất Chạm Nhà" />
+    </div>
+</section>
+
+<section class="story-grid">
+    <article class="story-card">
+        <span class="eyebrow">01 · CHẤT LIỆU</span>
+        <h3>Vật liệu tự nhiên tuyển chọn</h3>
+        <p>Từ gỗ óc chó Bắc Mỹ, gỗ sồi nguyên khối đến da bò Ý và đá marble — mỗi sản phẩm đều được xử lý tỉ mỉ để giữ trọn vẻ đẹp nguyên bản.</p>
+    </article>
+    <article class="story-card">
+        <span class="eyebrow">02 · THIẾT KẾ</span>
+        <h3>Cân bằng thẩm mỹ &amp; công năng</h3>
+        <p>Tỉ lệ kích thước được tính toán phù hợp với căn hộ hiện đại và nhà phố Việt Nam, giúp tối ưu ánh sáng và diện tích sử dụng.</p>
+    </article>
+    <article class="story-card">
+        <span class="eyebrow">03 · ĐỒNG HÀNH</span>
+        <h3>Dịch vụ bảo hành tận tâm</h3>
+        <p>Đội ngũ kiến trúc sư tư vấn phối màu miễn phí, giao lắp chuẩn xưởng và chính sách bảo hành minh bạch từ 12 đến 36 tháng.</p>
+    </article>
+</section>

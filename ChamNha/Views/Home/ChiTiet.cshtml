@@ -1,0 +1,236 @@
+@model ChamNha.Models.ProductDetailViewModel
+@{
+    var p = Model.Product;
+    ViewBag.Title = p.TenSP;
+    var imgUrl = Url.Action("HinhAnh", "Home", new { tenFile = p.HinhAnh });
+}
+
+<div class="breadcrumb">
+    <a href="@Url.Action("Index", "Home")">Trang chủ</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="@Url.Action("Index", "Home", new { danhMuc = p.DanhMuc })">@p.DanhMuc</a>
+    <span class="breadcrumb-sep">/</span>
+    <span class="breadcrumb-current">@p.TenSP</span>
+</div>
+
+@if (TempData["Msg"] != null)
+{
+    <div class="notice" role="status">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>@TempData["Msg"]</span>
+    </div>
+}
+
+<section class="pdp-layout">
+    <div class="pdp-gallery">
+        <div class="pdp-main-img">
+            <img src="@imgUrl" alt="@p.TenSP" />
+            <span class="product-cat-pill">@p.DanhMuc</span>
+        </div>
+        <div class="pdp-trust-bar">
+            <div><strong>Bảo hành @p.BaoHanh</strong><span>Chính hãng tận nơi</span></div>
+            <div><strong>Giao lắp trọn gói</strong><span>Miễn phí đơn từ 10 triệu</span></div>
+            <div><strong>Đổi trả 7 ngày</strong><span>Nếu có lỗi kỹ thuật</span></div>
+        </div>
+    </div>
+
+    <div class="pdp-info">
+        <div class="product-meta-row" style="margin-bottom:6px;">
+            <span class="eyebrow">@p.DanhMuc</span>
+            <span class="product-code">Mã SP: @p.MaSP</span>
+        </div>
+
+        <h1 class="pdp-title">@p.TenSP</h1>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <span class="stock-pill @(p.SoLuongTon > 0 ? "" : "out")">
+                @(p.SoLuongTon > 0 ? "Sẵn hàng tại showroom (" + p.SoLuongTon + " sản phẩm)" : "Tạm hết hàng")
+            </span>
+            @if (Model.Reviews != null && Model.Reviews.Count > 0)
+            {
+                <a href="#reviews" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-secondary);">
+                    <span class="star-rating">★★★★★</span>
+                    <span>@Model.AverageRating.ToString("0.0") / 5 (@Model.Reviews.Count đánh giá)</span>
+                </a>
+            }
+        </div>
+
+        <div class="pdp-price-box">
+            <div>
+                <small style="display:block;font-size:12px;color:var(--ink-muted);">Giá bán niêm yết (đã gồm VAT)</small>
+                <strong class="pdp-price">@p.GiaBan.ToString("N0") ₫</strong>
+            </div>
+            <form method="post" action="@Url.Action("Toggle", "Wishlist")" style="margin:0">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maSP" value="@p.MaSP" />
+                <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+                <button class="heart-button @(Model.IsWishlisted ? "liked" : "")" type="submit" title="@(Model.IsWishlisted ? "Bỏ yêu thích" : "Lưu vào yêu thích")">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20.5s-7.5-4.7-9.5-9.2C1 7.7 3.3 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.5 0 5.8 3.2 4.3 6.8-2 4.5-9.5 9.2-9.5 9.2z"></path></svg>
+                </button>
+            </form>
+        </div>
+
+        <div class="pdp-specs">
+            <div class="pdp-spec"><small>Chất liệu</small><strong>@p.ChatLieu</strong></div>
+            <div class="pdp-spec"><small>Kích thước (D × R × C)</small><strong>@p.KichThuoc</strong></div>
+            <div class="pdp-spec"><small>Màu sắc chủ đạo</small><strong>@p.MauSac</strong></div>
+            <div class="pdp-spec"><small>Xuất xứ</small><strong>@p.XuatXu</strong></div>
+            <div class="pdp-spec"><small>Chế độ bảo hành</small><strong>@p.BaoHanh</strong></div>
+            <div class="pdp-spec"><small>Không gian đề xuất</small><strong>@p.DanhMuc</strong></div>
+        </div>
+
+        <form method="post" action="@Url.Action("Add", "Cart")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="maSP" value="@p.MaSP" />
+            <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+            <div class="pdp-buy-row">
+                <div class="qty-stepper">
+                    <button type="button" id="pdpDec" aria-label="Giảm số lượng">−</button>
+                    <input id="pdpQty" type="number" name="soLuong" value="1" min="1" max="@Math.Max(1, p.SoLuongTon)" aria-label="Số lượng" />
+                    <button type="button" id="pdpInc" aria-label="Tăng số lượng">+</button>
+                </div>
+
+                <button class="btn outline" type="submit" @(p.SoLuongTon == 0 ? "disabled" : "")>Thêm vào giỏ hàng</button>
+                <button class="btn primary" type="submit" formaction="@Url.Action("BuyNow", "Cart")" @(p.SoLuongTon == 0 ? "disabled" : "")>Mua ngay</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="pdp-details-card">
+    <span class="eyebrow">CHÍNH SÁCH &amp; DỊCH VỤ</span>
+    <h2 style="font-family:var(--font-serif);font-size:26px;margin:8px 0 4px;">Trải nghiệm mua sắm an tâm tại Chạm Nhà</h2>
+    <div class="pdp-policies">
+        <div class="pdp-policy">
+            <h4>Hoàn thiện tỉ mỉ</h4>
+            <p>Sản phẩm <strong>@p.TenSP</strong> sử dụng vật liệu @p.ChatLieu với tông màu @p.MauSac, được kiểm định kết cấu kỹ lưỡng trước khi xuất xưởng.</p>
+        </div>
+        <div class="pdp-policy">
+            <h4>Giao hàng &amp; lắp đặt</h4>
+            <p>Miễn phí vận chuyển và lắp đặt cho đơn hàng từ 10.000.000 ₫ tại nội thành Đà Nẵng. Hỗ trợ hẹn giờ giao linh hoạt theo lịch gia đình.</p>
+        </div>
+        <div class="pdp-policy">
+            <h4>Bảo hành &amp; hậu mãi</h4>
+            <p>Áp dụng bảo hành chính hãng @p.BaoHanh đối với lỗi kết cấu, phụ kiện và bề mặt. Đội ngũ kỹ thuật hỗ trợ bảo trì trọn đời sản phẩm.</p>
+        </div>
+    </div>
+</section>
+
+<section class="pdp-details-card" id="reviews">
+    <span class="eyebrow">CẢM NHẬN KHÁCH HÀNG</span>
+    <h2 style="font-family:var(--font-serif);font-size:30px;font-weight:500;margin:8px 0 4px;">
+        Đánh giá sản phẩm @(Model.Reviews != null && Model.Reviews.Count > 0 ? "(" + Model.Reviews.Count + ")" : "")
+    </h2>
+
+    <div class="review-grid">
+        <div class="review-list">
+            @if (Model.Reviews == null || Model.Reviews.Count == 0)
+            {
+                <div class="review-card">
+                    <p>Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên chia sẻ trải nghiệm sử dụng!</p>
+                </div>
+            }
+            else
+            {
+                foreach (var rv in Model.Reviews)
+                {
+                    <article class="review-card">
+                        <div class="review-card-head">
+                            <div>
+                                <strong style="font-weight:500;color:var(--ink);">@rv.TenKhachHang</strong>
+                                <span style="font-size:12px;color:var(--ink-muted);margin-left:8px;">@rv.NgayDanhGia</span>
+                            </div>
+                            <span class="star-rating">@(new string('★', rv.SoSao))@(new string('☆', 5 - rv.SoSao))</span>
+                        </div>
+                        <p>@rv.NoiDung</p>
+                    </article>
+                }
+            }
+        </div>
+
+        <div class="review-form-box">
+            <h3 style="font-family:var(--font-serif);font-size:23px;font-weight:500;margin:0 0 12px;">Viết đánh giá của bạn</h3>
+            <form method="post" action="@Url.Action("ThemDanhGia", "Home")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maSP" value="@p.MaSP" />
+                <div class="field-group">
+                    <label for="rvName">Tên hiển thị</label>
+                    <input id="rvName" class="input-control" type="text" name="tenKhachHang" value="@(Session["UserName"] as string)" required placeholder="Nhập tên của bạn" />
+                </div>
+                <div class="field-group">
+                    <label for="rvStars">Mức độ hài lòng</label>
+                    <select id="rvStars" class="input-control" name="soSao">
+                        <option value="5">★★★★★ — Tuyệt vời (5 sao)</option>
+                        <option value="4">★★★★☆ — Rất hài lòng (4 sao)</option>
+                        <option value="3">★★★☆☆ — Khá ổn (3 sao)</option>
+                        <option value="2">★★☆☆☆ — Chưa như kỳ vọng (2 sao)</option>
+                        <option value="1">★☆☆☆☆ — Cần cải thiện (1 sao)</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="rvText">Nhận xét chi tiết</label>
+                    <textarea id="rvText" class="input-control" name="noiDung" rows="3" required style="height:auto;padding:12px 14px;" placeholder="Chia sẻ cảm nhận về chất liệu, màu sắc, hoàn thiện..."></textarea>
+                </div>
+                <button class="btn primary btn-sm" type="submit">Gửi đánh giá</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@if (Model.RelatedProducts != null && Model.RelatedProducts.Count > 0)
+{
+    <section class="related-section">
+        <div class="space-showcase-head">
+            <div>
+                <span class="eyebrow">GỢI Ý PHỐI KHÔNG GIAN</span>
+                <h2>Sản phẩm tương tự</h2>
+            </div>
+            <a class="btn outline btn-sm" href="@Url.Action("Index", "Home", new { danhMuc = p.DanhMuc })">Xem thêm @p.DanhMuc →</a>
+        </div>
+
+        <div class="related-grid">
+            @foreach (var item in Model.RelatedProducts)
+            {
+                <article class="product-card">
+                    <a class="product-media" href="@Url.Action("ChiTiet", "Home", new { maSP = item.MaSP })">
+                        <img src="@Url.Action("HinhAnh", "Home", new { tenFile = item.HinhAnh })" alt="@item.TenSP" />
+                        <span class="product-cat-pill">@item.DanhMuc</span>
+                    </a>
+                    <div class="product-body">
+                        <div class="product-meta-row">
+                            <span class="stock-pill @(item.SoLuongTon > 0 ? "" : "out")">@(item.SoLuongTon > 0 ? "Còn hàng" : "Hết hàng")</span>
+                            <span class="product-code">@item.MaSP</span>
+                        </div>
+                        <a href="@Url.Action("ChiTiet", "Home", new { maSP = item.MaSP })">
+                            <h3 class="product-title">@item.TenSP</h3>
+                        </a>
+                        <p class="product-material">@item.ChatLieu</p>
+                        <div class="product-price-row" style="margin-bottom:0">
+                            <strong class="product-price">@item.GiaBan.ToString("N0") ₫</strong>
+                            <a class="btn outline btn-sm" href="@Url.Action("ChiTiet", "Home", new { maSP = item.MaSP })">Xem chi tiết</a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+}
+
+@section scripts {
+<script>
+    (function () {
+        var qty = document.getElementById('pdpQty');
+        var dec = document.getElementById('pdpDec');
+        var inc = document.getElementById('pdpInc');
+        if (!qty || !dec || !inc) return;
+        var max = parseInt(qty.getAttribute('max') || '99', 10);
+        dec.addEventListener('click', function () {
+            var v = parseInt(qty.value || '1', 10);
+            if (v > 1) qty.value = v - 1;
+        });
+        inc.addEventListener('click', function () {
+            var v = parseInt(qty.value || '1', 10);
+            if (v < max) qty.value = v + 1;
+        });
+    }());
+</script>
+}

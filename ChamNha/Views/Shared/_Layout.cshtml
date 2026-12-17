@@ -1,0 +1,406 @@
+﻿@using ChamNha.Models
+@using System.Collections.Generic
+@using System.Linq
+@{
+    var cart = Session["Cart"] as List<CartItem> ?? new List<CartItem>();
+    var wishlist = Session["Wishlist"] as List<string> ?? new List<string>();
+    var cartCount = cart.Sum(x => x.SoLuong);
+    var userName = Session["UserName"] as string;
+    var userRole = Session["Role"] as string ?? "";
+    var isStaff = userRole == "Admin" || userRole == "Sales" || userRole == "Warehouse" || userRole == "Accountant";
+    var userRoleLabel = Session["RoleLabel"] as string ?? (isStaff ? ChamNha.Services.XmlCoreService.LayTenVaiTro(userRole) : "Thành viên Chạm Nhà");
+    var ctrl = (ViewContext.RouteData.Values["controller"] as string ?? "").ToLowerInvariant();
+    var act = (ViewContext.RouteData.Values["action"] as string ?? "").ToLowerInvariant();
+    var currentCat = ViewBag.DanhMuc as string ?? "";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title — Chạm Nhà</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/Site.css")?v=20261217b" rel="stylesheet" />
+</head>
+<body>
+    <div class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <span class="topbar-highlight">Miễn phí tư vấn thiết kế nội thất 1:1</span>
+                <span class="topbar-sep">|</span>
+                <span>Giao lắp tận nơi tại Đà Nẵng &amp; toàn quốc</span>
+            </div>
+            <div class="topbar-right">
+                <a href="@Url.Action("About", "Home")">Câu chuyện Chạm Nhà</a>
+                <span class="topbar-sep">|</span>
+                <a href="@Url.Action("Contact", "Home")">Showroom &amp; Liên hệ</a>
+                <span class="topbar-sep">|</span>
+                <span>Hotline: <strong>0905 123 456</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="site-header-wrap">
+        <header class="header">
+            <a class="logo" href="@Url.Action("Index", "Home")">
+                <span class="logo-main">CHẠM <span>NHÀ</span></span>
+                <span class="logo-sub">Showroom Nội Thất Tinh Tế</span>
+            </a>
+
+            <form class="header-search" method="get" action="@Url.Action("Index", "Home")">
+                <div class="header-search-box">
+                    <input id="store-search" name="q" value="@ViewBag.Query" data-url="@Url.Action("LiveSearch", "Home")" autocomplete="off" placeholder="Tìm kiếm sofa, bàn ăn gỗ óc chó, chất liệu..." />
+                    <button type="submit" aria-label="Tìm kiếm">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                    </button>
+                </div>
+                <div id="store-search-results" class="live-search-results" hidden></div>
+            </form>
+
+            <div class="header-actions">
+                @if (string.IsNullOrWhiteSpace(userName))
+                {
+                    <a class="header-action-link js-open-auth" data-auth-tab="login" href="@Url.Action("Login", "Account", new { returnUrl = Request.RawUrl })" title="Đăng nhập">
+                        <span class="header-action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </span>
+                        <span class="header-action-label">Đăng nhập</span>
+                    </a>
+                    <a class="header-register-btn js-open-auth" data-auth-tab="register" href="@Url.Action("Register", "Account", new { returnUrl = Request.RawUrl })">Đăng ký</a>
+                }
+                else
+                {
+                    <div class="user-menu">
+                        <a class="header-action-link user-trigger" href="@(isStaff ? Url.Action("Index", "Admin") : Url.Action("TaiKhoan", "Home"))">
+                            <span class="user-mini-avatar">@userName.Substring(0, 1).ToUpper()</span>
+                            <span class="header-action-label">@userName</span>
+                            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg>
+                        </a>
+                        <div class="user-dropdown">
+                            <div class="user-dropdown-head">
+                                <strong>@userName</strong>
+                                <small>@userRoleLabel</small>
+                            </div>
+                            @if (isStaff)
+                            {
+                                <a href="@Url.Action("Index", "Admin")">Bảng điều khiển quản trị</a>
+                                if (userRole == "Admin" || userRole == "Sales" || userRole == "Accountant")
+                                {
+                                    <a href="@Url.Action("DonHang", "Admin")">Đơn hàng &amp; Hóa đơn</a>
+                                }
+                                if (userRole == "Admin" || userRole == "Warehouse")
+                                {
+                                    <a href="@Url.Action("SanPham", "Admin")">Sản phẩm &amp; Kho hàng</a>
+                                }
+                                if (userRole == "Admin")
+                                {
+                                    <a href="@Url.Action("TaiKhoan", "Admin")">Tài khoản &amp; Phân quyền</a>
+                                }
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("TaiKhoan", "Home")">Hồ sơ tài khoản</a>
+                                <a href="@Url.Action("LichSuDonHang", "Home")">Đơn hàng của tôi</a>
+                                <a href="@Url.Action("Index", "Wishlist")">Sản phẩm yêu thích</a>
+                            }
+                            <div class="user-dropdown-sep"></div>
+                            <a class="logout-item" href="@Url.Action("Logout", "Account")">Đăng xuất</a>
+                        </div>
+                    </div>
+                }
+
+                <a class="header-action-link" href="@Url.Action("Index", "Wishlist")" title="Sản phẩm yêu thích">
+                    <span class="header-action-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+                        @if (wishlist.Count > 0) { <span class="header-badge">@wishlist.Count</span> }
+                    </span>
+                    <span class="header-action-label">Yêu thích</span>
+                </a>
+
+                <a class="header-action-link" href="@Url.Action("Index", "Cart")" title="Giỏ hàng">
+                    <span class="header-action-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                        @if (cartCount > 0) { <span class="header-badge">@cartCount</span> }
+                    </span>
+                    <span class="header-action-label">Giỏ hàng</span>
+                </a>
+            </div>
+        </header>
+
+        <div class="main-nav-wrap">
+            <nav class="main-nav" aria-label="Điều hướng chính">
+                <a class="nav-link @(ctrl == "home" && act == "index" && (string.IsNullOrEmpty(currentCat) || currentCat == "All") ? "active" : "")" href="@Url.Action("Index", "Home")">Trang chủ</a>
+
+                <div class="nav-menu">
+                    <a class="@(currentCat == "Phòng Khách" ? "active" : "")" href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Khách" })">
+                        Phòng khách
+                        <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                    </a>
+                    <div class="submenu">
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Khách" })">Tất cả phòng khách</a>
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Khách", q = "Sofa" })">Sofa cao cấp</a>
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Khách", q = "Bàn Trà" })">Bàn trà mặt đá</a>
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Khách", q = "Ghế" })">Ghế thư giãn</a>
+                    </div>
+                </div>
+
+                <div class="nav-menu">
+                    <a class="@(currentCat == "Phòng Ăn" ? "active" : "")" href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ăn" })">
+                        Phòng ăn
+                        <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                    </a>
+                    <div class="submenu">
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ăn" })">Tất cả phòng ăn</a>
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ăn", q = "Bàn Ăn" })">Bàn ăn gỗ tự nhiên</a>
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ăn", q = "Ghế Ăn" })">Ghế ăn bọc nỉ</a>
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ăn", q = "Tủ Bếp" })">Tủ bếp hiện đại</a>
+                    </div>
+                </div>
+
+                <div class="nav-menu">
+                    <a class="@(currentCat == "Phòng Ngủ" ? "active" : "")" href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ngủ" })">
+                        Phòng ngủ
+                        <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                    </a>
+                    <div class="submenu">
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ngủ" })">Tất cả phòng ngủ</a>
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ngủ", q = "Giường" })">Giường ngủ bọc nỉ</a>
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ngủ", q = "Tủ" })">Tủ quần áo</a>
+                        <a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ngủ", q = "Táp" })">Táp đầu giường</a>
+                    </div>
+                </div>
+
+                <a class="nav-link @(currentCat == "Văn Phòng" ? "active" : "")" href="@Url.Action("Index", "Home", new { danhMuc = "Văn Phòng" })">Văn phòng</a>
+                <a class="nav-link @(currentCat == "Decor" ? "active" : "")" href="@Url.Action("Index", "Home", new { danhMuc = "Decor" })">Decor &amp; Ánh sáng</a>
+                <a class="nav-link @(ctrl == "home" && act == "about" ? "active" : "")" href="@Url.Action("About", "Home")">Giới thiệu</a>
+                <a class="nav-link @(ctrl == "home" && act == "contact" ? "active" : "")" href="@Url.Action("Contact", "Home")">Liên hệ</a>
+
+                @if (isStaff)
+                {
+                    <a class="nav-admin-pill" href="@Url.Action("Index", "Admin")">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                        Quản trị
+                    </a>
+                }
+            </nav>
+        </div>
+    </div>
+
+    <main class="container">@RenderBody()</main>
+
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">CHẠM <span>NHÀ</span></div>
+                <p class="footer-desc">Không gian sống tinh tế cho gia đình Việt. Chúng tôi tuyển chọn vật liệu tự nhiên, thiết kế vượt thời gian và dịch vụ đồng hành tận tâm.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Không gian sống</h4>
+                <ul class="footer-links">
+                    <li><a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Khách" })">Phòng khách</a></li>
+                    <li><a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ăn" })">Phòng ăn &amp; Bếp</a></li>
+                    <li><a href="@Url.Action("Index", "Home", new { danhMuc = "Phòng Ngủ" })">Phòng ngủ</a></li>
+                    <li><a href="@Url.Action("Index", "Home", new { danhMuc = "Văn Phòng" })">Không gian làm việc</a></li>
+                    <li><a href="@Url.Action("Index", "Home", new { danhMuc = "Decor" })">Đồ trang trí Decor</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Khách hàng</h4>
+                <ul class="footer-links">
+                    <li><a href="@Url.Action("About", "Home")">Câu chuyện thương hiệu</a></li>
+                    <li><a href="@Url.Action("Contact", "Home")">Đặt lịch tư vấn showroom</a></li>
+                    <li><a href="@Url.Action("TaiKhoan", "Home")">Tài khoản của tôi</a></li>
+                    <li><a href="@Url.Action("LichSuDonHang", "Home")">Tra cứu đơn hàng</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Showroom Đà Nẵng</h4>
+                <ul class="footer-links">
+                    <li><span>248 Nguyễn Văn Linh, Hải Châu, Đà Nẵng</span></li>
+                    <li><span>Mở cửa: 08:30 – 21:00 hằng ngày</span></li>
+                    <li><span>Hotline: <strong style="color:#D1AB84">0905 123 456</strong></span></li>
+                    <li><span>Email: <a href="mailto:tuvan@chamnha.vn">tuvan@chamnha.vn</a></span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-bottom-inner">
+                <span>© @DateTime.Now.Year Nội Thất Chạm Nhà. Bảo lưu mọi quyền.</span>
+                <span>Bảo hành 12–36 tháng · Giao lắp chuẩn xưởng</span>
+            </div>
+        </div>
+    </footer>
+
+    @if (string.IsNullOrWhiteSpace(userName))
+    {
+        <div id="authOverlayModal" class="auth-overlay-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Đăng nhập hoặc đăng ký tài khoản">
+            <div class="auth-modal-shell">
+                <button type="button" class="auth-modal-close" id="authOverlayClose" aria-label="Đóng">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+
+                <div class="auth-modal-visual" id="authOverlayVisual" style="background-image:url('@Url.Action("HinhAnh", "Home", new { tenFile = "NewCollection.png" })');">
+                    <div class="auth-modal-brand">CHẠM <span>NHÀ</span></div>
+                    <div class="auth-modal-quote">
+                        <span class="eyebrow" style="color:#D1AB84;margin-bottom:10px;">KHÔNG GIAN SỐNG TINH TẾ</span>
+                        <h2 id="authVisualTitle">Nơi mỗi món nội thất kể câu chuyện của riêng bạn.</h2>
+                        <p id="authVisualDesc">Đăng nhập hoặc tạo tài khoản để lưu giỏ hàng, áp dụng mã ưu đãi và theo dõi đơn hàng trực tuyến.</p>
+                    </div>
+                </div>
+
+                <div class="auth-modal-body">
+                    <div class="auth-tabs" role="tablist">
+                        <button type="button" class="auth-tab active" data-switch-tab="login" style="border:0;cursor:pointer;background:transparent;">Đăng nhập</button>
+                        <button type="button" class="auth-tab" data-switch-tab="register" style="border:0;cursor:pointer;background:transparent;">Đăng ký thành viên</button>
+                    </div>
+
+                    <div id="authPaneLogin" class="auth-pane">
+                        <h2 class="auth-heading">Chào mừng trở lại</h2>
+                        <p class="login-subtitle">Nhập email hoặc tên tài khoản để tiếp tục mua sắm.</p>
+                        <form method="post" action="@Url.Action("Login", "Account")">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+                            <div class="field-group">
+                                <label for="modalEmail">Email hoặc tên tài khoản</label>
+                                <input id="modalEmail" class="input-control" type="text" name="email" required autocomplete="username" placeholder="VD: khang@gmail.com hoặc admin01" />
+                            </div>
+                            <div class="field-group">
+                                <label for="modalPwd">Mật khẩu</label>
+                                <div class="password-wrap">
+                                    <input id="modalPwd" class="input-control" type="password" name="matKhau" required autocomplete="current-password" placeholder="Nhập mật khẩu" />
+                                    <button type="button" class="password-toggle" id="modalTogglePwd" aria-label="Hiện hoặc ẩn mật khẩu">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"></path></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <button class="btn primary login-button" type="submit">Đăng nhập</button>
+                        </form>
+                        <div class="login-foot-note">
+                            Chưa có tài khoản Chạm Nhà? <a href="#" data-switch-tab="register">Tạo tài khoản ngay →</a>
+                        </div>
+                    </div>
+
+                    <div id="authPaneRegister" class="auth-pane" hidden>
+                        <h2 class="auth-heading">Tạo tài khoản mới</h2>
+                        <p class="login-subtitle">Trở thành thành viên để nhận ưu đãi và theo dõi đơn hàng dễ dàng.</p>
+                        <form method="post" action="@Url.Action("Register", "Account")">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+                            <div class="register-grid">
+                                <div class="field-group span-2">
+                                    <label for="regHoTen">Họ và tên *</label>
+                                    <input id="regHoTen" class="input-control" type="text" name="HoTen" required placeholder="Nguyễn Minh Anh" />
+                                </div>
+                                <div class="field-group">
+                                    <label for="regEmail">Email *</label>
+                                    <input id="regEmail" class="input-control" type="email" name="Email" required placeholder="ban@email.com" />
+                                </div>
+                                <div class="field-group">
+                                    <label for="regPhone">Số điện thoại *</label>
+                                    <input id="regPhone" class="input-control" type="tel" name="SoDienThoai" required placeholder="0905 xxx xxx" />
+                                </div>
+                                <div class="field-group span-2">
+                                    <label for="regAddr">Địa chỉ nhận hàng</label>
+                                    <input id="regAddr" class="input-control" type="text" name="DiaChi" placeholder="Số nhà, đường, quận/huyện, thành phố" />
+                                </div>
+                                <div class="field-group">
+                                    <label for="regPwd">Mật khẩu *</label>
+                                    <input id="regPwd" class="input-control" type="password" name="MatKhau" required minlength="6" placeholder="Tối thiểu 6 ký tự" />
+                                </div>
+                                <div class="field-group">
+                                    <label for="regPwd2">Xác nhận mật khẩu *</label>
+                                    <input id="regPwd2" class="input-control" type="password" name="XacNhanMatKhau" required minlength="6" placeholder="Nhập lại mật khẩu" />
+                                </div>
+                            </div>
+                            <button class="btn primary login-button" type="submit">Hoàn tất đăng ký</button>
+                        </form>
+                        <div class="login-foot-note">
+                            Đã có tài khoản? <a href="#" data-switch-tab="login">Đăng nhập tại đây</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            (function () {
+                var overlay = document.getElementById('authOverlayModal');
+                if (!overlay) return;
+                var closeBtn = document.getElementById('authOverlayClose');
+                var paneLogin = document.getElementById('authPaneLogin');
+                var paneRegister = document.getElementById('authPaneRegister');
+                var tabBtns = overlay.querySelectorAll('.auth-tabs .auth-tab');
+                var visual = document.getElementById('authOverlayVisual');
+                var vTitle = document.getElementById('authVisualTitle');
+                var vDesc = document.getElementById('authVisualDesc');
+                var imgLogin = "@Url.Action("HinhAnh", "Home", new { tenFile = "NewCollection.png" })";
+                var imgReg = "@Url.Action("HinhAnh", "Home", new { tenFile = "BanAnGoOcCho.jpg" })";
+
+                function switchTab(tab) {
+                    var isReg = tab === 'register';
+                    paneLogin.hidden = isReg;
+                    paneRegister.hidden = !isReg;
+                    tabBtns.forEach(function (btn) {
+                        var active = btn.getAttribute('data-switch-tab') === tab;
+                        btn.classList.toggle('active', active);
+                        btn.style.background = active ? '#FFFFFF' : 'transparent';
+                    });
+                    if (visual) visual.style.backgroundImage = "url('" + (isReg ? imgReg : imgLogin) + "')";
+                    if (vTitle) vTitle.textContent = isReg
+                        ? "Khởi đầu hành trình kiến tạo tổ ấm."
+                        : "Nơi mỗi món nội thất kể câu chuyện của riêng bạn.";
+                    if (vDesc) vDesc.textContent = isReg
+                        ? "Tạo tài khoản miễn phí để lưu địa chỉ giao nhận, nhận mã ưu đãi và theo dõi đơn hàng theo thời gian thực."
+                        : "Đăng nhập hoặc tạo tài khoản để lưu giỏ hàng, áp dụng mã ưu đãi và theo dõi đơn hàng trực tuyến.";
+                }
+
+                function openOverlay(tab) {
+                    switchTab(tab || 'login');
+                    overlay.classList.add('open');
+                    overlay.setAttribute('aria-hidden', 'false');
+                    document.body.style.overflow = 'hidden';
+                }
+
+                function closeOverlay() {
+                    overlay.classList.remove('open');
+                    overlay.setAttribute('aria-hidden', 'true');
+                    document.body.style.overflow = '';
+                }
+
+                document.querySelectorAll('.js-open-auth').forEach(function (link) {
+                    link.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        openOverlay(link.getAttribute('data-auth-tab') || 'login');
+                    });
+                });
+
+                overlay.querySelectorAll('[data-switch-tab]').forEach(function (el) {
+                    el.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        switchTab(el.getAttribute('data-switch-tab'));
+                    });
+                });
+
+                var pwdToggle = document.getElementById('modalTogglePwd');
+                var pwdInput = document.getElementById('modalPwd');
+                if (pwdToggle && pwdInput) {
+                    pwdToggle.addEventListener('click', function () {
+                        pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+                    });
+                }
+
+                if (closeBtn) closeBtn.addEventListener('click', closeOverlay);
+                overlay.addEventListener('click', function (e) { if (e.target === overlay) closeOverlay(); });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && overlay.classList.contains('open')) closeOverlay();
+                });
+            }());
+        </script>
+    }
+
+    <script src="@Url.Content("~/Scripts/store-live-search.js")"></script>
+    @Scripts.Render("~/bundles/jquery")
+    @RenderSection("scripts", required: false)
+</body>
+</html>
