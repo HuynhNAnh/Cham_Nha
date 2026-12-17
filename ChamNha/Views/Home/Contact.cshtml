@@ -1,0 +1,98 @@
+﻿@{
+    ViewBag.Title = "Liên hệ & Showroom";
+}
+
+<div class="breadcrumb">
+    <a href="@Url.Action("Index", "Home")">Trang chủ</a>
+    <span class="breadcrumb-sep">/</span>
+    <span class="breadcrumb-current">Showroom &amp; Liên hệ</span>
+</div>
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">SHOWROOM ĐÀ NẴNG</span>
+        <h1>Liên hệ tư vấn không gian</h1>
+        <p>Đặt lịch ghé thăm showroom hoặc gửi nhu cầu để kiến trúc sư Chạm Nhà hỗ trợ phối cảnh miễn phí.</p>
+    </div>
+</div>
+
+<div class="contact-grid">
+    <section class="contact-card">
+        <span class="eyebrow">THÔNG TIN SHOWROOM</span>
+        <h2 style="font-family:var(--font-serif);font-size:30px;font-weight:500;margin:10px 0 8px;">Chạm Nhà Flagship</h2>
+        <p style="color:var(--ink-muted);margin:0;">Trải nghiệm trực tiếp chất liệu gỗ, da và ánh sáng tại không gian trưng bày của chúng tôi.</p>
+
+        <div class="contact-info-list">
+            <div class="contact-info-item">
+                <span class="usp-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"></path><circle cx="12" cy="11" r="2"></circle></svg>
+                </span>
+                <div>
+                    <strong>Địa chỉ showroom</strong>
+                    <span>248 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng</span>
+                </div>
+            </div>
+            <div class="contact-info-item">
+                <span class="usp-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+                </span>
+                <div>
+                    <strong>Giờ mở cửa</strong>
+                    <span>08:30 – 21:00 (Thứ 2 – Chủ nhật)</span>
+                </div>
+            </div>
+            <div class="contact-info-item">
+                <span class="usp-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2.1z"></path></svg>
+                </span>
+                <div>
+                    <strong>Hotline tư vấn &amp; đặt hàng</strong>
+                    <span>0905 123 456 · tuvan@chamnha.vn</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-card">
+        <span class="eyebrow">ĐẶT LỊCH HẸN</span>
+        <h2 style="font-family:var(--font-serif);font-size:30px;font-weight:500;margin:10px 0 18px;">Gửi yêu cầu tư vấn</h2>
+
+        @if (TempData["ContactMsg"] != null)
+        {
+            <div class="notice" role="status">@TempData["ContactMsg"]</div>
+        }
+        @if (ViewBag.ContactError != null)
+        {
+            <div class="notice notice-error" role="alert">@ViewBag.ContactError</div>
+        }
+
+        <form method="post" action="@Url.Action("Contact", "Home")">
+            @Html.AntiForgeryToken()
+            <div class="profile-form" style="margin-bottom:18px;">
+                <label>
+                    Họ và tên *
+                    <input class="input-control" type="text" name="HoTen" value="@(Session["UserName"] as string)" required placeholder="Nguyễn Minh Anh" />
+                </label>
+                <label>
+                    Số điện thoại *
+                    <input class="input-control" type="tel" name="SoDienThoai" required placeholder="0905 xxx xxx" />
+                </label>
+                <label class="span-2">
+                    Không gian bạn quan tâm
+                    <select class="input-control" name="KhongGian">
+                        <option value="Phòng khách (Sofa, bàn trà)">Phòng khách (Sofa, bàn trà)</option>
+                        <option value="Phòng ăn & Bếp">Phòng ăn &amp; Bếp</option>
+                        <option value="Phòng ngủ">Phòng ngủ</option>
+                        <option value="Văn phòng & Decor">Văn phòng &amp; Decor</option>
+                        <option value="Thiết kế trọn gói căn hộ">Thiết kế trọn gói căn hộ</option>
+                    </select>
+                </label>
+                <label class="span-2">
+                    Ghi chú nhu cầu
+                    <textarea class="input-control" name="GhiChu" rows="4" style="height:auto;padding:12px 16px;" placeholder="Diện tích phòng, phong cách hoặc sản phẩm bạn đang quan tâm..."></textarea>
+                </label>
+            </div>
+            <button class="btn primary" type="submit">Gửi yêu cầu tư vấn</button>
+        </form>
+    </section>
+</div>
