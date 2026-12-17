@@ -1,0 +1,6 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<DonHangs>
+  <DonHang MaDH="DH01" MaKH="KH01" NgayDat="13/11/2026" TrangThai="Đã xác nhận" />
+  <DonHang MaDH="DH02" MaKH="KH02" NgayDat="12/11/2026" TrangThai="Đang giao" />
+  <DonHang MaDH="DH03" MaKH="KH01" NgayDat="24/11/2026" TrangThai="Chờ duyệt" />
+</DonHangs>

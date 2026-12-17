@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ChiTietDonHangs>
+  <ChiTiet MaDH="DH01" MaSP="NT01" SoLuong="1" DonGia="18500000" />
+  <ChiTiet MaDH="DH01" MaSP="NT02" SoLuong="1" DonGia="14200000" />
+  <ChiTiet MaDH="DH02" MaSP="NT03" SoLuong="2" DonGia="11500000" />
+  <ChiTiet MaDH="DH03" MaSP="NT02" SoLuong="2" DonGia="14200000" />
+  <ChiTiet MaDH="DH03" MaSP="NT06" SoLuong="1" DonGia="6800000" />
+</ChiTietDonHangs>

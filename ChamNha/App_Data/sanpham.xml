@@ -1,0 +1,185 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<NoiThatStore>
+  <SanPham>
+    <MaSP>NT01</MaSP>
+    <TenSP>Sofa Băng Da Bò Ý Milano</TenSP>
+    <DanhMuc>Phòng Khách</DanhMuc>
+    <ChatLieu>Da bò thật, khung gỗ sồi</ChatLieu>
+    <KichThuoc>220 x 90 x 85 cm</KichThuoc>
+    <MauSac>Nâu Cognac</MauSac>
+    <GiaBan>18500000</GiaBan>
+    <SoLuongTon>12</SoLuongTon>
+    <BaoHanh>36 tháng</BaoHanh>
+    <XuatXu>Nhập khẩu Ý</XuatXu>
+    <HinhAnh>SofaDaBo.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT02</MaSP>
+    <TenSP>Bàn Ăn Gỗ Óc Chó Bắc Mỹ 6 Ghế</TenSP>
+    <DanhMuc>Phòng Ăn</DanhMuc>
+    <ChatLieu>Gỗ óc chó tự nhiên</ChatLieu>
+    <KichThuoc>180 x 90 x 75 cm</KichThuoc>
+    <MauSac>Nâu Trầm</MauSac>
+    <GiaBan>14200000</GiaBan>
+    <SoLuongTon>6</SoLuongTon>
+    <BaoHanh>24 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>BanAnGoOcCho.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT03</MaSP>
+    <TenSP>Giường Ngủ Bọc Nỉ Nhung King Size</TenSP>
+    <DanhMuc>Phòng Ngủ</DanhMuc>
+    <ChatLieu>Vải nỉ nhung, gỗ thông</ChatLieu>
+    <KichThuoc>200 x 180 x 110 cm</KichThuoc>
+    <MauSac>Xám Ghi</MauSac>
+    <GiaBan>11500000</GiaBan>
+    <SoLuongTon>15</SoLuongTon>
+    <BaoHanh>24 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>GiuongNiNhung.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT04</MaSP>
+    <TenSP>Tủ Quần Áo Cửa Lùa Kính Cường Lực</TenSP>
+    <DanhMuc>Phòng Ngủ</DanhMuc>
+    <ChatLieu>Gỗ MDF chống ẩm, kính trà</ChatLieu>
+    <KichThuoc>200 x 60 x 220 cm</KichThuoc>
+    <MauSac>Vân Gỗ Sồi</MauSac>
+    <GiaBan>9800000</GiaBan>
+    <SoLuongTon>6</SoLuongTon>
+    <BaoHanh>18 tháng</BaoHanh>
+    <XuatXu>Đài Loan</XuatXu>
+    <HinhAnh>TuKinhCuongLuc.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT05</MaSP>
+    <TenSP>Bàn Trà Mặt Đá Chân Inox</TenSP>
+    <DanhMuc>Phòng Khách</DanhMuc>
+    <ChatLieu>Đá marble trắng, inox mạ vàng</ChatLieu>
+    <KichThuoc>120 x 60 x 42 cm</KichThuoc>
+    <MauSac>Trắng Vàng</MauSac>
+    <GiaBan>5200000</GiaBan>
+    <SoLuongTon>10</SoLuongTon>
+    <BaoHanh>24 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>BanTraDa.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT06</MaSP>
+    <TenSP>Ghế Thư Giãn Bọc Da</TenSP>
+    <DanhMuc>Phòng Khách</DanhMuc>
+    <ChatLieu>Da công nghiệp, khung gỗ cao su</ChatLieu>
+    <KichThuoc>78 x 82 x 100 cm</KichThuoc>
+    <MauSac>Nâu Bò</MauSac>
+    <GiaBan>6800000</GiaBan>
+    <SoLuongTon>8</SoLuongTon>
+    <BaoHanh>18 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>GheDa.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT07</MaSP>
+    <TenSP>Tủ Bếp Gỗ Công Nghiệp</TenSP>
+    <DanhMuc>Phòng Ăn</DanhMuc>
+    <ChatLieu>Gỗ MDF phủ acrylic</ChatLieu>
+    <KichThuoc>240 x 60 x 220 cm</KichThuoc>
+    <MauSac>Trắng Bóng</MauSac>
+    <GiaBan>26500000</GiaBan>
+    <SoLuongTon>4</SoLuongTon>
+    <BaoHanh>36 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>TuGo.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT08</MaSP>
+    <TenSP>Ghế Ăn Gỗ Bọc Nỉ</TenSP>
+    <DanhMuc>Phòng Ăn</DanhMuc>
+    <ChatLieu>Gỗ cao su, vải nỉ</ChatLieu>
+    <KichThuoc>46 x 52 x 82 cm</KichThuoc>
+    <MauSac>Be Sáng</MauSac>
+    <GiaBan>1250000</GiaBan>
+    <SoLuongTon>24</SoLuongTon>
+    <BaoHanh>12 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>CheGoNi.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT09</MaSP>
+    <TenSP>Bàn Làm Việc Chân Sắt</TenSP>
+    <DanhMuc>Văn Phòng</DanhMuc>
+    <ChatLieu>Gỗ MDF phủ melamine, sắt sơn tĩnh điện</ChatLieu>
+    <KichThuoc>140 x 60 x 75 cm</KichThuoc>
+    <MauSac>Nâu Gỗ</MauSac>
+    <GiaBan>3200000</GiaBan>
+    <SoLuongTon>14</SoLuongTon>
+    <BaoHanh>24 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>BanSat.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT10</MaSP>
+    <TenSP>Ghế Văn Phòng Công Thái Học</TenSP>
+    <DanhMuc>Văn Phòng</DanhMuc>
+    <ChatLieu>Lưới thoáng khí, khung nhựa cao cấp</ChatLieu>
+    <KichThuoc>60 x 60 x 110 cm</KichThuoc>
+    <MauSac>Đen</MauSac>
+    <GiaBan>4500000</GiaBan>
+    <SoLuongTon>11</SoLuongTon>
+    <BaoHanh>24 tháng</BaoHanh>
+    <XuatXu>Trung Quốc</XuatXu>
+    <HinhAnh>GheCongThaiHoc.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT11</MaSP>
+    <TenSP>Đèn Bàn Gốm Trang Trí</TenSP>
+    <DanhMuc>Decor</DanhMuc>
+    <ChatLieu>Gốm sứ, vải linen</ChatLieu>
+    <KichThuoc>30 x 30 x 55 cm</KichThuoc>
+    <MauSac>Trắng Kem</MauSac>
+    <GiaBan>980000</GiaBan>
+    <SoLuongTon>20</SoLuongTon>
+    <BaoHanh>12 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>DenGom.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT12</MaSP>
+    <TenSP>Gương Trang Trí Khung Gỗ</TenSP>
+    <DanhMuc>Decor</DanhMuc>
+    <ChatLieu>Kính gương, gỗ tự nhiên</ChatLieu>
+    <KichThuoc>80 x 5 x 120 cm</KichThuoc>
+    <MauSac>Nâu Tự Nhiên</MauSac>
+    <GiaBan>2100000</GiaBan>
+    <SoLuongTon>13</SoLuongTon>
+    <BaoHanh>12 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>GuongGo.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT13</MaSP>
+    <TenSP>Kệ Sách Gỗ Nhiều Tầng</TenSP>
+    <DanhMuc>Văn Phòng</DanhMuc>
+    <ChatLieu>Gỗ MDF phủ melamine</ChatLieu>
+    <KichThuoc>80 x 30 x 180 cm</KichThuoc>
+    <MauSac>Nâu Óc Chó</MauSac>
+    <GiaBan>3600000</GiaBan>
+    <SoLuongTon>7</SoLuongTon>
+    <BaoHanh>24 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>KeGo.jpg</HinhAnh>
+  </SanPham>
+  <SanPham>
+    <MaSP>NT14</MaSP>
+    <TenSP>Táp Đầu Giường Gỗ Sồi</TenSP>
+    <DanhMuc>Phòng Ngủ</DanhMuc>
+    <ChatLieu>Gỗ sồi tự nhiên</ChatLieu>
+    <KichThuoc>50 x 40 x 55 cm</KichThuoc>
+    <MauSac>Vàng Gỗ</MauSac>
+    <GiaBan>2800000</GiaBan>
+    <SoLuongTon>16</SoLuongTon>
+    <BaoHanh>24 tháng</BaoHanh>
+    <XuatXu>Việt Nam</XuatXu>
+    <HinhAnh>TapGoSoi.jpg</HinhAnh>
+  </SanPham>
+</NoiThatStore>

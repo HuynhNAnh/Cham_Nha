@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KhachHangs>
+  <KhachHang><MaKH>KH01</MaKH><HoTen>Nguyễn An Khang</HoTen><Email>khang@gmail.com</Email><MatKhau>123456</MatKhau><SoDienThoai>0905123456</SoDienThoai><DiaChi>Hải Châu, Đà Nẵng</DiaChi></KhachHang>
+  <KhachHang><MaKH>KH02</MaKH><HoTen>Trần Minh Thư</HoTen><Email>thu@gmail.com</Email><MatKhau>123456</MatKhau><SoDienThoai>0914987654</SoDienThoai><DiaChi>Thanh Khê, Đà Nẵng</DiaChi></KhachHang>
+  <KhachHang><MaKH>KH03</MaKH><HoTen>Lê Hoàng Nam</HoTen><Email>nam.le@gmail.com</Email><MatKhau>123456</MatKhau><SoDienThoai>0905123457</SoDienThoai><DiaChi>Sơn Trà, Đà Nẵng</DiaChi></KhachHang>
+  <KhachHang><MaKH>KH04</MaKH><HoTen>Phạm Ngọc Lan</HoTen><Email>lan.pham@gmail.com</Email><MatKhau>123456</MatKhau><SoDienThoai>0905123458</SoDienThoai><DiaChi>Ngũ Hành Sơn, Đà Nẵng</DiaChi></KhachHang>
+  <KhachHang><MaKH>KH05</MaKH><HoTen>Võ Gia Huy</HoTen><Email>huy.vo@gmail.com</Email><MatKhau>123456</MatKhau><SoDienThoai>0905123459</SoDienThoai><DiaChi>Cẩm Lệ, Đà Nẵng</DiaChi></KhachHang>
+  <KhachHang><MaKH>KH06</MaKH><HoTen>Đặng Thu Hà</HoTen><Email>ha.dang@gmail.com</Email><MatKhau>123456</MatKhau><SoDienThoai>0905123460</SoDienThoai><DiaChi>Liên Chiểu, Đà Nẵng</DiaChi></KhachHang>
+  <KhachHang><MaKH>KH07</MaKH><HoTen>Nguyễn Đức Thành</HoTen><Email>thanh.nguyen@gmail.com</Email><MatKhau>123456</MatKhau><SoDienThoai>0905123461</SoDienThoai><DiaChi>Hòa Vang, Đà Nẵng</DiaChi></KhachHang>
+</KhachHangs>
