@@ -1,0 +1,70 @@
+@model ChamNha.Models.OrderSummaryViewModel
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+}
+
+<div class="checkout-steps" style="margin-top:26px;" aria-label="Quy trình mua hàng">
+    <div class="checkout-step done"><span class="checkout-step-num">✓</span><span>Giỏ hàng</span></div>
+    <span class="checkout-step-line"></span>
+    <div class="checkout-step done"><span class="checkout-step-num">✓</span><span>Giao hàng &amp; Thanh toán</span></div>
+    <span class="checkout-step-line"></span>
+    <div class="checkout-step done"><span class="checkout-step-num">✓</span><span>Hoàn tất đơn hàng</span></div>
+</div>
+
+<div class="success-shell">
+    <div class="success-head">
+        <div class="success-badge">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <span class="eyebrow">ĐẶT HÀNG THÀNH CÔNG</span>
+        <h1>Cảm ơn bạn đã tin chọn Chạm Nhà!</h1>
+        <p>Đơn hàng <strong style="color:var(--brand)">@Model.MaDH</strong> đã được ghi nhận và đang chờ showroom xác nhận lịch giao.</p>
+    </div>
+
+    <div class="success-meta-grid">
+        <div><small>Mã đơn hàng</small><strong>@Model.MaDH</strong></div>
+        <div><small>Ngày đặt</small><strong>@Model.NgayDat</strong></div>
+        <div><small>Người nhận</small><strong>@Model.TenKhachHang · @Model.SoDienThoai</strong></div>
+        <div><small>Phương thức thanh toán</small><strong>@Model.PhuongThucThanhToan</strong></div>
+        <div style="grid-column:1/-1"><small>Địa chỉ giao hàng</small><strong>@Model.DiaChiGiaoHang</strong></div>
+        @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+        {
+            <div style="grid-column:1/-1"><small>Ghi chú</small><strong>@Model.GhiChu</strong></div>
+        }
+    </div>
+
+    <div class="checkout-item-list" style="margin-bottom:20px;">
+        @foreach (var item in Model.Items)
+        {
+            <div class="checkout-item">
+                <img src="@Url.Action("HinhAnh", "Home", new { tenFile = item.HinhAnh })" alt="@item.TenSP" />
+                <div class="checkout-item-info">
+                    <b>@item.TenSP</b>
+                    <small>Mã @item.MaSP · Số lượng: @item.SoLuong × @item.DonGia.ToString("N0") ₫</small>
+                </div>
+                <strong style="color:var(--brand)">@item.ThanhTien.ToString("N0") ₫</strong>
+            </div>
+        }
+    </div>
+
+    @if (Model.GiamGia > 0)
+    {
+        <div class="summary-row" style="color:var(--success)">
+            <span>Ưu đãi voucher (@Model.MaVoucher)</span>
+            <strong>-@Model.GiamGia.ToString("N0") ₫</strong>
+        </div>
+    }
+    <div class="summary-row">
+        <span>Phí vận chuyển</span>
+        <span>@(Model.PhiVanChuyen == 0 ? "Miễn phí" : Model.PhiVanChuyen.ToString("N0") + " ₫")</span>
+    </div>
+    <div class="summary-row grand-total">
+        <span>Tổng thanh toán</span>
+        <strong>@Model.TongThanhToan.ToString("N0") ₫</strong>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px;">
+        <a class="btn primary" href="@Url.Action("LichSuDonHang", "Home")">Theo dõi đơn hàng của tôi</a>
+        <a class="btn outline" href="@Url.Action("Index", "Home")">Tiếp tục mua sắm</a>
+    </div>
+</div>
