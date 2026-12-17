@@ -1,0 +1,106 @@
+@model List<ChamNha.Models.Voucher>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Khuyến mãi & Voucher";
+    var list = Model ?? new List<ChamNha.Models.Voucher>();
+}
+
+<div class="admin-welcome">
+    <div>
+        <span class="eyebrow">CHƯƠNG TRÌNH ƯU ĐÃI BÁN HÀNG</span>
+        <h2>Quản lý khuyến mãi &amp; Mã giảm giá</h2>
+        <p class="muted">Khởi tạo voucher giảm giá theo phần trăm hoặc tiền mặt, áp dụng trực tiếp tại giỏ hàng khách hàng.</p>
+    </div>
+    <div class="export-bar">
+        <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "voucher" })">Xuất Excel</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("XuatXml", new { loai = "voucher" })">Xuất XML</a>
+    </div>
+</div>
+
+@if (TempData["AdminMsg"] != null)
+{
+    <div class="admin-notice" role="status">@TempData["AdminMsg"]</div>
+}
+
+<section class="admin-card">
+    <details class="admin-collapse" open>
+        <summary>
+            <span>Tạo mã ưu đãi mới</span>
+            <span class="collapse-hint">+ Khởi tạo voucher</span>
+        </summary>
+        <form method="post" action="@Url.Action("ThemVoucher")">
+            @Html.AntiForgeryToken()
+            <div class="product-form-grid cols-3">
+                <div class="field-item"><label>Mã voucher *</label><input name="MaVoucher" required placeholder="VD: SUMMER15" style="text-transform:uppercase" /></div>
+                <div class="field-item">
+                    <label>Loại giảm giá *</label>
+                    <select name="LoaiGiam">
+                        <option value="PhanTram">Giảm theo phần trăm (%)</option>
+                        <option value="TienMat">Giảm tiền mặt trực tiếp (VNĐ)</option>
+                    </select>
+                </div>
+                <div class="field-item"><label>Giá trị giảm (% hoặc VNĐ) *</label><input type="number" name="GiaTri" min="1" required placeholder="10 hoặc 500000" /></div>
+                <div class="field-item"><label>Giảm tối đa (VNĐ)</label><input type="number" name="GiamToiDa" min="0" value="2000000" /></div>
+                <div class="field-item"><label>Đơn hàng tối thiểu (VNĐ)</label><input type="number" name="DonToiThieu" min="0" value="3000000" /></div>
+                <div class="field-item"><label>Số lượt áp dụng *</label><input type="number" name="SoLuotConLai" min="1" value="50" required /></div>
+                <div class="field-item" style="grid-column:1/-1"><label>Mô tả chương trình</label><input name="MoTa" placeholder="VD: Ưu đãi mùa hè giảm 15% cho đơn từ 5 triệu..." /></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Lưu mã ưu đãi</button>
+        </form>
+    </details>
+</section>
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Danh sách mã ưu đãi (@list.Count)</h3>
+            <p class="muted">Bật/tắt nhanh trạng thái để kiểm soát các mã đang hiển thị cho khách.</p>
+        </div>
+    </div>
+
+    <div class="table-scroll">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Mã voucher</th>
+                    <th>Chương trình</th>
+                    <th>Mức giảm</th>
+                    <th>Đơn tối thiểu</th>
+                    <th>Lượt còn</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in list)
+                {
+                    var isActive = string.Equals(v.TrangThai, "Hoạt động", StringComparison.OrdinalIgnoreCase);
+                    <tr>
+                        <td><span class="badge-pill badge-code">@v.MaVoucher</span></td>
+                        <td>@v.MoTa</td>
+                        <td class="price-cell">
+                            @(v.LoaiGiam == "PhanTram" ? (v.GiaTri.ToString("0") + "% (tối đa " + v.GiamToiDa.ToString("N0") + " ₫)") : (v.GiaTri.ToString("N0") + " ₫"))
+                        </td>
+                        <td>@v.DonToiThieu.ToString("N0") ₫</td>
+                        <td><span class="badge-pill @(v.SoLuotConLai > 0 ? "badge-stock-ok" : "badge-stock-out")">@v.SoLuotConLai lượt</span></td>
+                        <td><span class="badge-pill @(isActive ? "badge-stock-ok" : "badge-status-cancelled")">@v.TrangThai</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <form method="post" action="@Url.Action("ChuyenTrangThaiVoucher")" style="margin:0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maVoucher" value="@v.MaVoucher" />
+                                    <button class="btn btn-light btn-sm" type="submit">@(isActive ? "Tạm dừng" : "Kích hoạt")</button>
+                                </form>
+                                <form method="post" action="@Url.Action("XoaVoucher")" style="margin:0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maVoucher" value="@v.MaVoucher" />
+                                    <button class="btn btn-danger-outline btn-sm" type="submit" onclick="return confirm('Xóa mã ưu đãi @v.MaVoucher?');">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
