@@ -1,0 +1,191 @@
+@model ChamNha.Models.SqlXmlViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Đồng bộ SQL Server";
+    var role = Session["Role"] as string ?? "";
+    var isAdmin = role == "Admin";
+    var selectedView = (Model.SelectedView ?? "hoadon").ToLowerInvariant();
+    var sqlObjects = Model.SqlObjects ?? new List<ChamNha.Models.SqlObjectInfo>();
+
+    var moneyCols = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "GiaBan", "TamTinh", "GiamGia", "PhiVanChuyen", "TongThanhToan", "TongTien", "TongChiTieu", "DoanhThuBanHang", "DonGia", "ThanhTien"
+    };
+
+    var viewTabs = new[]
+    {
+        new { Key = "hoadon", Label = "Hóa đơn tự tính (vw_HoaDonTongHop)" },
+        new { Key = "khachhang", Label = "Xếp hạng KH (vw_KhachHangXepHang)" },
+        new { Key = "doanhthu", Label = "Doanh thu danh mục (vw_DoanhThuTheoDanhMuc)" },
+        new { Key = "taikhoan", Label = "Tài khoản hệ thống (vw_DanhSachTaiKhoanHeThong)" },
+        new { Key = "sanpham", Label = "Bảng Sản phẩm (SanPham)" },
+        new { Key = "tonkho_log", Label = "Nhật ký tồn kho (LichSuTonKho)" }
+    };
+}
+
+@functions {
+    string ObjBadgeClass(string code)
+    {
+        switch (code)
+        {
+            case "TR": return "badge-status-shipping";
+            case "FN":
+            case "IF": return "badge-status-confirmed";
+            case "V": return "badge-stock-ok";
+            default: return "badge-cat";
+        }
+    }
+}
+
+<div class="admin-welcome">
+    <div>
+        <span class="eyebrow">CƠ SỞ DỮ LIỆU SQL SERVER · QUANLYNOITHAT</span>
+        <h2>Đồng bộ SQL Server &amp; Tự động hóa nghiệp vụ</h2>
+        <p class="muted">Đồng bộ hai chiều giữa kho dữ liệu bán hàng và máy chủ SQL Server (<code>QuanLyNoiThat</code>), tích hợp Trigger tự tính hóa đơn, quản lý tồn kho và các View báo cáo trực tiếp.</p>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.ResultFile))
+    {
+        <div class="head-actions">
+            <a class="btn btn-light" target="_blank" href="@Url.Action("XemSqlXml")">Mở bản sao lưu XML ↗</a>
+        </div>
+    }
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="admin-notice warm" role="status">@Model.Message</div>
+}
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Tác vụ đồng bộ SQL Server</h3>
+            <p class="muted">Khi đẩy dữ liệu lên SQL Server, Trigger <code>trg_ChiTietDonHang_TuDongTinhTien</code> sẽ tự động tính lại tạm tính, giảm giá Voucher, phí vận chuyển và tổng thanh toán cho toàn bộ hóa đơn.</p>
+        </div>
+        @if (!isAdmin)
+        {
+            <span class="badge-pill badge-status-confirmed">Chế độ chỉ xem (Kế toán)</span>
+        }
+    </div>
+    <div class="tool-buttons">
+        @if (isAdmin)
+        {
+            <form method="post" action="@Url.Action("DongBoXmlSangSql")" style="margin:0">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-dark" type="submit">Đẩy toàn bộ dữ liệu → SQL Server</button>
+            </form>
+            <form method="post" action="@Url.Action("XuatSqlSangXml")" style="margin:0">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-primary" type="submit">Sao lưu SQL Server → Bản lưu XML</button>
+            </form>
+        }
+        <a class="btn btn-light" href="@Url.Action("SqlXml", new { xem = selectedView })">Làm mới dữ liệu SQL Server</a>
+    </div>
+</section>
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>@(string.IsNullOrWhiteSpace(Model.SelectedViewTitle) ? "Dữ liệu trực tiếp từ SQL Server" : Model.SelectedViewTitle)</h3>
+            <p class="muted">Chọn nhanh bảng hoặc View nghiệp vụ đang hoạt động trên cơ sở dữ liệu <code>QuanLyNoiThat</code>.</p>
+        </div>
+        @if (Model.SqlTable != null)
+        {
+            <span class="badge-pill badge-cat">@Model.SqlTable.Rows.Count bản ghi</span>
+        }
+    </div>
+
+    <div class="status-pills">
+        @foreach (var tab in viewTabs)
+        {
+            <a class="status-filter-pill @(selectedView == tab.Key ? "active" : "")" href="@Url.Action("SqlXml", new { xem = tab.Key })">@tab.Label</a>
+        }
+    </div>
+
+    @if (Model.SqlTable == null)
+    {
+        <div class="empty-box">Chưa có dữ liệu hiển thị. Vui lòng kiểm tra kết nối SQL Server hoặc bấm nút đồng bộ ở trên.</div>
+    }
+    else if (Model.SqlTable.Rows.Count == 0)
+    {
+        <div class="empty-box">Bảng/View hiện chưa có bản ghi nào. @(isAdmin ? "Hãy bấm \"Đẩy toàn bộ dữ liệu → SQL Server\" để nạp dữ liệu." : "")</div>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        @foreach (System.Data.DataColumn column in Model.SqlTable.Columns)
+                        {
+                            <th>@column.ColumnName</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in Model.SqlTable.Rows)
+                    {
+                        <tr>
+                            @foreach (System.Data.DataColumn column in Model.SqlTable.Columns)
+                            {
+                                var val = row[column];
+                                decimal numVal;
+                                if (moneyCols.Contains(column.ColumnName) && val != DBNull.Value && decimal.TryParse(val.ToString(), out numVal))
+                                {
+                                    <td class="price-cell" style="white-space:nowrap">@numVal.ToString("N0") ₫</td>
+                                }
+                                else if (column.ColumnName.Equals("HangThanhVien", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    var text = val == DBNull.Value ? "" : val.ToString();
+                                    var cls = text == "VIP" ? "badge-status-confirmed" : (text == "Thân thiết" ? "badge-stock-ok" : "badge-code");
+                                    <td><span class="badge-pill @cls">@text</span></td>
+                                }
+                                else
+                                {
+                                    <td>@(val == DBNull.Value ? "—" : val.ToString())</td>
+                                }
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (sqlObjects.Count > 0)
+{
+    <section class="admin-card">
+        <div class="card-header-row">
+            <div>
+                <h3>Đối tượng tự động hóa đang hoạt động trên SQL Server (@sqlObjects.Count)</h3>
+                <p class="muted">Toàn bộ Triggers, User-Defined Functions, Views và Stored Procedures đã triển khai trong <code>QuanLyNoiThat</code>.</p>
+            </div>
+        </div>
+        <div class="sql-obj-grid">
+            @foreach (var obj in sqlObjects)
+            {
+                <div class="sql-obj-card">
+                    <div class="sql-obj-head">
+                        <code class="sql-obj-name">@obj.TenDoiTuong</code>
+                        <span class="badge-pill @ObjBadgeClass(obj.MaLoai)">@obj.LoaiHienThi</span>
+                    </div>
+                    <p class="sql-obj-desc">@obj.MoTa</p>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@if (!string.IsNullOrEmpty(Model.ResultXml))
+{
+    <section class="admin-card">
+        <details class="admin-collapse">
+            <summary>
+                <span>Bản sao lưu XML gần nhất từ SQL Server (<code>@Model.ResultFile</code>)</span>
+                <span class="collapse-hint">Xem nội dung XML</span>
+            </summary>
+            <pre class="xml-code result-preview"><code>@Model.ResultXml</code></pre>
+        </details>
+    </section>
+}
