@@ -1,0 +1,309 @@
+@model ChamNha.Models.AdminAccountsViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Tài khoản & Phân quyền";
+    var staffList = Model.StaffAccounts ?? new List<ChamNha.Models.TaiKhoanHeThong>();
+    var customers = Model.CustomerAccounts ?? new List<ChamNha.Models.KhachHang>();
+    var stats = Model.CustomerStats ?? new Dictionary<string, ChamNha.Models.CustomerOrderStat>();
+    var roleFilter = Model.RoleFilter ?? "All";
+    var activeStaff = staffList.Count(x => string.Equals(x.TrangThai, "Hoạt động", StringComparison.OrdinalIgnoreCase));
+    var roles = new[]
+    {
+        new { Code = "Admin", Name = "Quản trị viên" },
+        new { Code = "Sales", Name = "Bán hàng & CSKH" },
+        new { Code = "Warehouse", Name = "Thủ kho" },
+        new { Code = "Accountant", Name = "Kế toán" }
+    };
+}
+
+@functions {
+    string RoleBadgeClass(string role)
+    {
+        switch (role)
+        {
+            case "Admin": return "role-badge-admin";
+            case "Sales": return "role-badge-sales";
+            case "Warehouse": return "role-badge-warehouse";
+            case "Accountant": return "role-badge-accountant";
+            default: return "badge-code";
+        }
+    }
+}
+
+<div class="admin-welcome">
+    <div>
+        <span class="eyebrow">KIỂM SOÁT TRUY CẬP ĐA ACTOR (RBAC)</span>
+        <h2>Quản lý Tài khoản &amp; Phân quyền hệ thống</h2>
+        <p class="muted">Quản trị đầy đủ tài khoản nhân sự nội bộ (Quản trị viên, Bán hàng, Thủ kho, Kế toán) và tổng hợp thành viên khách hàng.</p>
+    </div>
+</div>
+
+@if (TempData["AdminMsg"] != null)
+{
+    <div class="admin-notice" role="status">@TempData["AdminMsg"]</div>
+}
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <span class="kpi-label">Nhân sự nội bộ</span>
+        <strong class="kpi-value">@staffList.Count</strong>
+        <span class="kpi-sub">@activeStaff tài khoản đang hoạt động</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-label">Khách hàng thành viên</span>
+        <strong class="kpi-value">@customers.Count</strong>
+        <span class="kpi-sub">Mua sắm &amp; theo dõi đơn hàng</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-label">Tổng nhóm vai trò</span>
+        <strong class="kpi-value">6 Actor</strong>
+        <span class="kpi-sub">4 nội bộ · Khách hàng · Khách vãng lai</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-label">Bảo mật quản trị</span>
+        <strong class="kpi-value">RBAC</strong>
+        <span class="kpi-sub">Phân quyền theo từng phân hệ &amp; thao tác</span>
+    </div>
+</div>
+
+<section class="admin-card">
+    <details class="admin-collapse">
+        <summary>
+            <span>Tạo tài khoản nhân sự nội bộ mới</span>
+            <span class="collapse-hint">+ Thêm tài khoản</span>
+        </summary>
+        <form method="post" action="@Url.Action("ThemTaiKhoan")">
+            @Html.AntiForgeryToken()
+            <div class="product-form-grid cols-3">
+                <div class="field-item">
+                    <label>Tên đăng nhập *</label>
+                    <input name="TenDangNhap" required placeholder="VD: sales02" />
+                </div>
+                <div class="field-item">
+                    <label>Họ và tên *</label>
+                    <input name="HoTen" required placeholder="Nguyễn Minh Quân" />
+                </div>
+                <div class="field-item">
+                    <label>Email công việc *</label>
+                    <input type="email" name="Email" required placeholder="sales02@chamnha.vn" />
+                </div>
+                <div class="field-item">
+                    <label>Số điện thoại</label>
+                    <input name="SoDienThoai" placeholder="0905 xxx xxx" />
+                </div>
+                <div class="field-item">
+                    <label>Vai trò (Actor) *</label>
+                    <select name="MaVaiTro" required>
+                        @foreach (var r in roles)
+                        {
+                            <option value="@r.Code">@r.Name (@r.Code)</option>
+                        }
+                    </select>
+                </div>
+                <div class="field-item">
+                    <label>Mật khẩu khởi tạo *</label>
+                    <input type="password" name="MatKhau" minlength="6" required placeholder="Tối thiểu 6 ký tự" />
+                </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Tạo tài khoản nhân sự</button>
+        </form>
+    </details>
+</section>
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Danh sách tài khoản nhân sự nội bộ (@staffList.Count)</h3>
+            <p class="muted">Tài khoản sau khi cập nhật vai trò hoặc khóa sẽ có hiệu lực ngay ở phiên đăng nhập tiếp theo và đồng bộ lên bảng SQL <code>TaiKhoan</code>.</p>
+        </div>
+    </div>
+
+    <div class="status-pills">
+        <a class="status-filter-pill @(roleFilter == "All" ? "active" : "")" href="@Url.Action("TaiKhoan", new { role = "All" })">Tất cả</a>
+        @foreach (var r in roles)
+        {
+            <a class="status-filter-pill @(roleFilter == r.Code ? "active" : "")" href="@Url.Action("TaiKhoan", new { role = r.Code })">@r.Name</a>
+        }
+    </div>
+
+    @if (staffList.Count == 0)
+    {
+        <div class="empty-box">Không có tài khoản nhân sự nào thuộc vai trò này.</div>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Mã TK</th>
+                        <th>Nhân sự &amp; Tài khoản</th>
+                        <th>Liên hệ</th>
+                        <th>Vai trò (Actor)</th>
+                        <th>Trạng thái</th>
+                        <th style="text-align:right">Phân quyền &amp; Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tk in staffList)
+                    {
+                        var isRootAdmin = string.Equals(tk.TenDangNhap, "admin01", StringComparison.OrdinalIgnoreCase);
+                        var isActive = string.Equals(tk.TrangThai, "Hoạt động", StringComparison.OrdinalIgnoreCase);
+                        <tr>
+                            <td><span class="badge-pill badge-code">@tk.MaTK</span></td>
+                            <td>
+                                <span class="table-prod-name">@tk.HoTen</span>
+                                <span class="table-prod-sub">Tài khoản: <code>@tk.TenDangNhap</code> · Tạo @tk.NgayTao</span>
+                            </td>
+                            <td>
+                                <span class="table-prod-name">@tk.Email</span>
+                                <span class="table-prod-sub">@tk.SoDienThoai</span>
+                            </td>
+                            <td><span class="badge-pill @RoleBadgeClass(tk.MaVaiTro)">@tk.TenVaiTro</span></td>
+                            <td>
+                                <span class="badge-pill @(isActive ? "badge-stock-ok" : "badge-status-cancelled")">@tk.TrangThai</span>
+                            </td>
+                            <td style="text-align:right">
+                                @if (isRootAdmin)
+                                {
+                                    <span class="badge-pill badge-cat">Quản trị gốc (được bảo vệ)</span>
+                                }
+                                else
+                                {
+                                    <div style="display:inline-flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                                        <form class="status-inline-form" method="post" action="@Url.Action("CapNhatVaiTro")">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="maTK" value="@tk.MaTK" />
+                                            <select name="maVaiTro" aria-label="Vai trò tài khoản @tk.TenDangNhap">
+                                                @foreach (var r in roles)
+                                                {
+                                                    <option value="@r.Code" @(tk.MaVaiTro == r.Code ? "selected" : "")>@r.Name</option>
+                                                }
+                                            </select>
+                                            <button class="btn btn-primary btn-sm" type="submit">Đổi quyền</button>
+                                        </form>
+                                        <div class="table-actions">
+                                            <form method="post" action="@Url.Action("ChuyenTrangThaiTaiKhoan")" style="margin:0">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="maTK" value="@tk.MaTK" />
+                                                <button class="btn btn-light btn-sm" type="submit">@(isActive ? "Tạm khóa" : "Mở khóa")</button>
+                                            </form>
+                                            <form method="post" action="@Url.Action("XoaTaiKhoan")" style="margin:0" onsubmit="return confirm('Xóa tài khoản @tk.TenDangNhap khỏi hệ thống?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="maTK" value="@tk.MaTK" />
+                                                <button class="btn btn-danger btn-sm" type="submit">Xóa</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Ma trận phân quyền theo 6 Actor hệ thống</h3>
+            <p class="muted">Phạm vi chức năng và kiểm soát quyền đọc/ghi của từng nhóm tài khoản trong Nội Thất Chạm Nhà.</p>
+        </div>
+    </div>
+    <div class="table-scroll">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Actor (Vai trò)</th>
+                    <th>Mã Role</th>
+                    <th>Phạm vi quyền hạn chính</th>
+                    <th>Tài khoản mẫu</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge-pill role-badge-admin">Quản trị viên</span></td>
+                    <td><code>Admin</code></td>
+                    <td>Toàn quyền: Nhân sự &amp; phân quyền, Sản phẩm, Danh mục, Đơn hàng, CRM, Voucher, Báo cáo, Xuất dữ liệu, Đồng bộ SQL Server</td>
+                    <td><code>admin01</code></td>
+                </tr>
+                <tr>
+                    <td><span class="badge-pill role-badge-sales">Bán hàng &amp; CSKH</span></td>
+                    <td><code>Sales</code></td>
+                    <td>Duyệt &amp; cập nhật trạng thái đơn hàng, CRM khách hàng, Voucher, Tư vấn &amp; Đánh giá, Xuất báo cáo đơn hàng/khách hàng</td>
+                    <td><code>sales01</code></td>
+                </tr>
+                <tr>
+                    <td><span class="badge-pill role-badge-warehouse">Thủ kho</span></td>
+                    <td><code>Warehouse</code></td>
+                    <td>Thêm/sửa/xóa sản phẩm &amp; ảnh, Danh mục không gian, Kiểm kê tra cứu SKU, Báo cáo tồn kho &amp; Xuất dữ liệu kho hàng</td>
+                    <td><code>kho01</code></td>
+                </tr>
+                <tr>
+                    <td><span class="badge-pill role-badge-accountant">Kế toán</span></td>
+                    <td><code>Accountant</code></td>
+                    <td>Xem &amp; in hóa đơn (chỉ đọc), Xem khách hàng CRM, Báo cáo tồn kho, Xuất toàn bộ Excel/XML/XSLT, Xem các SQL Views</td>
+                    <td><code>ketoan01</code></td>
+                </tr>
+                <tr>
+                    <td><span class="badge-pill badge-stock-ok">Khách hàng</span></td>
+                    <td><code>Customer</code></td>
+                    <td>Mua sắm, áp mã Voucher, đặt hàng, theo dõi tiến trình &amp; hủy đơn, đánh giá sản phẩm, cập nhật hồ sơ cá nhân</td>
+                    <td><code>khang@gmail.com</code> (<code>user01</code>)</td>
+                </tr>
+                <tr>
+                    <td><span class="badge-pill badge-code">Khách vãng lai</span></td>
+                    <td><code>Guest</code></td>
+                    <td>Xem showroom, lọc/tìm kiếm sản phẩm, lưu giỏ tạm, đặt lịch tư vấn showroom, đăng ký thành viên</td>
+                    <td>Chưa đăng nhập</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Tài khoản Khách hàng thành viên (@customers.Count)</h3>
+            <p class="muted">Tổng hợp các tài khoản <code>Customer</code> đang hoạt động trên cửa hàng (xếp hạng tự động theo doanh số hợp lệ).</p>
+        </div>
+    </div>
+    <div class="table-scroll">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Mã KH</th>
+                    <th>Khách hàng</th>
+                    <th>Email đăng nhập</th>
+                    <th>Số điện thoại</th>
+                    <th>Hạng thành viên</th>
+                    <th>Đơn hợp lệ</th>
+                    <th>Tổng chi tiêu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kh in customers)
+                {
+                    ChamNha.Models.CustomerOrderStat st;
+                    stats.TryGetValue(kh.MaKH, out st);
+                    var count = st != null ? st.SoDonHang : 0;
+                    var spend = st != null ? st.TongChiTieu : 0m;
+                    var tier = spend >= 30000000m ? "VIP" : (spend >= 10000000m ? "Thân thiết" : "Thành viên");
+                    var tierClass = spend >= 30000000m ? "badge-status-confirmed" : (spend >= 10000000m ? "badge-stock-ok" : "badge-code");
+                    <tr>
+                        <td><span class="badge-pill badge-code">@kh.MaKH</span></td>
+                        <td><span class="table-prod-name">@kh.HoTen</span></td>
+                        <td><code>@kh.Email</code></td>
+                        <td>@kh.SoDienThoai</td>
+                        <td><span class="badge-pill @tierClass">@tier</span></td>
+                        <td>@count đơn</td>
+                        <td class="price-cell">@spend.ToString("N0") ₫</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
