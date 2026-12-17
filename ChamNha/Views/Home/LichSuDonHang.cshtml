@@ -1,0 +1,150 @@
+@model List<ChamNha.Models.OrderSummaryViewModel>
+@{
+    ViewBag.Title = "Đơn hàng của tôi";
+    var userName = Session["UserName"] as string ?? "Khách hàng";
+    var initial = string.IsNullOrEmpty(userName) ? "K" : userName.Substring(0, 1).ToUpper();
+}
+
+@functions {
+    string StatusClass(string status)
+    {
+        if (string.IsNullOrEmpty(status)) return "status-pending";
+        if (status.Contains("Hủy") || status.Contains("hủy")) return "status-cancelled";
+        if (status.Contains("Hoàn thành") || status.Contains("Đã giao")) return "status-done";
+        if (status.Contains("Đang giao")) return "status-shipping";
+        if (status.Contains("xác nhận")) return "status-confirmed";
+        return "status-pending";
+    }
+
+    int StatusStep(string status)
+    {
+        if (string.IsNullOrEmpty(status)) return 1;
+        if (status.Contains("Hoàn thành") || status.Contains("Đã giao")) return 4;
+        if (status.Contains("Đang giao")) return 3;
+        if (status.Contains("xác nhận")) return 2;
+        return 1;
+    }
+}
+
+<div class="breadcrumb">
+    <a href="@Url.Action("Index", "Home")">Trang chủ</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="@Url.Action("TaiKhoan", "Home")">Tài khoản của tôi</a>
+    <span class="breadcrumb-sep">/</span>
+    <span class="breadcrumb-current">Đơn hàng của tôi</span>
+</div>
+
+<div class="account-layout">
+    <aside class="account-card">
+        <div class="avatar">@initial</div>
+        <h2>@userName</h2>
+        <p class="account-role">Khách hàng thành viên</p>
+        <nav class="account-menu">
+            <a href="@Url.Action("TaiKhoan", "Home")">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                Thông tin tài khoản
+            </a>
+            <a class="active" href="@Url.Action("LichSuDonHang", "Home")">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="9" x2="17" y2="9"></line><line x1="7" y1="13" x2="13" y2="13"></line></svg>
+                Đơn hàng của tôi
+            </a>
+            <a href="@Url.Action("Index", "Wishlist")">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.7-9.5-9.2C1 7.7 3.3 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.5 0 5.8 3.2 4.3 6.8-2 4.5-9.5 9.2-9.5 9.2z"></path></svg>
+                Sản phẩm yêu thích
+            </a>
+        </nav>
+        <a class="btn dark btn-sm" href="@Url.Action("Logout", "Account")">Đăng xuất</a>
+    </aside>
+
+    <section class="account-panel">
+        <span class="eyebrow">THEO DÕI MUA SẮM</span>
+        <h1>Đơn hàng của tôi (@(Model != null ? Model.Count : 0))</h1>
+
+        @if (TempData["Msg"] != null)
+        {
+            <div class="notice" role="status">@TempData["Msg"]</div>
+        }
+
+        @if (Model == null || Model.Count == 0)
+        {
+            <div class="empty-state" style="margin:12px auto;">
+                <h2>Bạn chưa có đơn hàng nào</h2>
+                <p>Các đơn hàng sau khi đặt sẽ hiển thị đầy đủ tiến trình xác nhận và giao hàng tại đây.</p>
+                <a class="btn primary" href="@Url.Action("Index", "Home")">Khám phá sản phẩm</a>
+            </div>
+        }
+        else
+        {
+            <div class="order-cards-list">
+                @foreach (var order in Model)
+                {
+                    var isCancelled = (order.TrangThai ?? "").ToLowerInvariant().Contains("hủy");
+                    var step = StatusStep(order.TrangThai);
+                    <article class="order-card">
+                        <div class="order-card-head">
+                            <div>
+                                <span class="order-code-badge">@order.MaDH</span>
+                                <span style="margin-left:10px;font-size:13px;color:var(--ink-muted);">Ngày đặt: <strong>@order.NgayDat</strong></span>
+                            </div>
+                            <span class="order-status-pill @StatusClass(order.TrangThai)">@order.TrangThai</span>
+                        </div>
+
+                        @if (!isCancelled)
+                        {
+                            <div class="order-tracker">
+                                <div class="tracker-step @(step >= 1 ? "reached" : "")"><span class="tracker-dot"></span>Chờ duyệt</div>
+                                <div class="tracker-step @(step >= 2 ? "reached" : "")"><span class="tracker-dot"></span>Đã xác nhận</div>
+                                <div class="tracker-step @(step >= 3 ? "reached" : "")"><span class="tracker-dot"></span>Đang giao</div>
+                                <div class="tracker-step @(step >= 4 ? "reached" : "")"><span class="tracker-dot"></span>Hoàn thành</div>
+                            </div>
+                        }
+
+                        <div class="order-card-body">
+                            <div class="checkout-item-list" style="margin-bottom:0;">
+                                @foreach (var item in order.Items)
+                                {
+                                    <div class="checkout-item">
+                                        <a href="@Url.Action("ChiTiet", "Home", new { maSP = item.MaSP })">
+                                            <img src="@Url.Action("HinhAnh", "Home", new { tenFile = item.HinhAnh })" alt="@item.TenSP" />
+                                        </a>
+                                        <div class="checkout-item-info">
+                                            <a href="@Url.Action("ChiTiet", "Home", new { maSP = item.MaSP })"><b>@item.TenSP</b></a>
+                                            <small>SL: @item.SoLuong × @item.DonGia.ToString("N0") ₫</small>
+                                        </div>
+                                        <strong style="color:var(--brand)">@item.ThanhTien.ToString("N0") ₫</strong>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="order-card-foot">
+                            <div style="font-size:13px;color:var(--ink-secondary);">
+                                <div><strong>@order.PhuongThucThanhToan</strong></div>
+                                @if (!string.IsNullOrWhiteSpace(order.DiaChiGiaoHang))
+                                {
+                                    <div style="color:var(--ink-muted);">Giao tới: @order.DiaChiGiaoHang</div>
+                                }
+                            </div>
+
+                            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                                <div style="text-align:right;">
+                                    <small style="display:block;font-size:11.5px;color:var(--ink-muted);">Tổng thanh toán</small>
+                                    <strong style="font-size:19px;color:var(--brand);">@order.TongThanhToan.ToString("N0") ₫</strong>
+                                </div>
+
+                                @if (string.Equals(order.TrangThai, "Chờ duyệt", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <form method="post" action="@Url.Action("HuyDonHang", "Home")" style="margin:0">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="maDH" value="@order.MaDH" />
+                                        <button type="submit" class="btn-remove-wish" onclick="return confirm('Xác nhận hủy đơn hàng @order.MaDH?');">Hủy đơn</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

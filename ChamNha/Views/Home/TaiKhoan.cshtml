@@ -1,0 +1,76 @@
+@model ChamNha.Models.KhachHang
+@{
+    ViewBag.Title = "Tài khoản khách hàng";
+    var initial = string.IsNullOrEmpty(Model.HoTen) ? "K" : Model.HoTen.Substring(0, 1).ToUpper();
+}
+
+<div class="breadcrumb">
+    <a href="@Url.Action("Index", "Home")">Trang chủ</a>
+    <span class="breadcrumb-sep">/</span>
+    <span class="breadcrumb-current">Tài khoản của tôi</span>
+</div>
+
+<div class="account-layout">
+    <aside class="account-card">
+        <div class="avatar">@initial</div>
+        <h2>@Model.HoTen</h2>
+        <p class="account-role">Khách hàng thành viên · @Model.MaKH</p>
+        <nav class="account-menu">
+            <a class="active" href="@Url.Action("TaiKhoan", "Home")">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                Thông tin tài khoản
+            </a>
+            <a href="@Url.Action("LichSuDonHang", "Home")">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="9" x2="17" y2="9"></line><line x1="7" y1="13" x2="13" y2="13"></line></svg>
+                Lịch sử đơn hàng
+            </a>
+            <a href="@Url.Action("Index", "Wishlist")">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.7-9.5-9.2C1 7.7 3.3 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.5 0 5.8 3.2 4.3 6.8-2 4.5-9.5 9.2-9.5 9.2z"></path></svg>
+                Sản phẩm yêu thích
+            </a>
+        </nav>
+        <a class="btn dark btn-sm" href="@Url.Action("Logout", "Account")">Đăng xuất</a>
+    </aside>
+
+    <section class="account-panel">
+        <span class="eyebrow">HỒ SƠ CÁ NHÂN</span>
+        <h1>Thông tin khách hàng</h1>
+
+        @if (TempData["Msg"] != null)
+        {
+            <div class="notice" role="status">@TempData["Msg"]</div>
+        }
+        @if (ViewBag.Error != null)
+        {
+            <div class="notice notice-error" role="alert">@ViewBag.Error</div>
+        }
+
+        @using (Html.BeginForm("TaiKhoan", "Home", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="profile-form">
+                <label>
+                    Họ và tên
+                    <input class="input-control" type="text" name="HoTen" value="@Model.HoTen" required />
+                </label>
+                <label>
+                    Địa chỉ Email
+                    <input class="input-control" type="email" name="Email" value="@Model.Email" required />
+                </label>
+                <label>
+                    Số điện thoại
+                    <input class="input-control" type="text" name="SoDienThoai" value="@Model.SoDienThoai" />
+                </label>
+                <label>
+                    Mật khẩu mới <small>(để trống nếu không đổi)</small>
+                    <input class="input-control" type="password" name="MatKhau" placeholder="••••••••" />
+                </label>
+                <label class="span-2">
+                    Địa chỉ giao hàng mặc định
+                    <input class="input-control" type="text" name="DiaChi" value="@Model.DiaChi" />
+                </label>
+            </div>
+            <button class="btn primary" type="submit">Lưu thay đổi</button>
+        }
+    </section>
+</div>
