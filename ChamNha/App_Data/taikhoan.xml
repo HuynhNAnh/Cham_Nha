@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DanhSachTaiKhoan>
+  <TaiKhoan>
+    <MaTK>TK01</MaTK>
+    <TenDangNhap>admin01</TenDangNhap>
+    <HoTen>Quản Trị Viên</HoTen>
+    <Email>admin@chamnha.vn</Email>
+    <MatKhau>admin@123</MatKhau>
+    <MaVaiTro>Admin</MaVaiTro>
+    <SoDienThoai>0905 123 456</SoDienThoai>
+    <TrangThai>Hoạt động</TrangThai>
+    <NgayTao>01/10/2026</NgayTao>
+  </TaiKhoan>
+  <TaiKhoan>
+    <MaTK>TK02</MaTK>
+    <TenDangNhap>sales01</TenDangNhap>
+    <HoTen>Nguyễn Hải Yến</HoTen>
+    <Email>sales01@chamnha.vn</Email>
+    <MatKhau>sales@123</MatKhau>
+    <MaVaiTro>Sales</MaVaiTro>
+    <SoDienThoai>0905 222 333</SoDienThoai>
+    <TrangThai>Hoạt động</TrangThai>
+    <NgayTao>05/10/2026</NgayTao>
+  </TaiKhoan>
+  <TaiKhoan>
+    <MaTK>TK03</MaTK>
+    <TenDangNhap>kho01</TenDangNhap>
+    <HoTen>Lê Quốc Bảo</HoTen>
+    <Email>kho01@chamnha.vn</Email>
+    <MatKhau>kho@123</MatKhau>
+    <MaVaiTro>Warehouse</MaVaiTro>
+    <SoDienThoai>0905 444 555</SoDienThoai>
+    <TrangThai>Hoạt động</TrangThai>
+    <NgayTao>10/10/2026</NgayTao>
+  </TaiKhoan>
+  <TaiKhoan>
+    <MaTK>TK04</MaTK>
+    <TenDangNhap>ketoan01</TenDangNhap>
+    <HoTen>Trần Thảo Vy</HoTen>
+    <Email>ketoan01@chamnha.vn</Email>
+    <MatKhau>ketoan@123</MatKhau>
+    <MaVaiTro>Accountant</MaVaiTro>
+    <SoDienThoai>0905 666 777</SoDienThoai>
+    <TrangThai>Hoạt động</TrangThai>
+    <NgayTao>12/10/2026</NgayTao>
+  </TaiKhoan>
+</DanhSachTaiKhoan>

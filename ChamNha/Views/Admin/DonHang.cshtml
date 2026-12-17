@@ -1,0 +1,359 @@
+@model ChamNha.Models.OrderLabViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Quản lý đơn hàng";
+    var mode = Model.ViewMode ?? "manage";
+    var customers = Model.Customers ?? new List<ChamNha.Models.KhachHang>();
+    var items = Model.Items ?? new List<ChamNha.Models.SanPham>();
+    var orderNumbers = Model.OrderNumbers ?? new List<string>();
+    var allOrders = Model.AllOrders ?? new List<ChamNha.Models.OrderSummaryViewModel>();
+    var customerStats = Model.CustomerStats ?? new Dictionary<string, ChamNha.Models.CustomerOrderStat>();
+    var currentStatus = Model.StatusFilter ?? "All";
+    var statuses = new[] { "Chờ duyệt", "Đã xác nhận", "Đang giao", "Hoàn thành", "Đã hủy" };
+    var currentRole = Session["Role"] as string ?? "";
+    var canEditOrders = currentRole == "Admin" || currentRole == "Sales";
+}
+
+@functions {
+    string OrderBadge(string status)
+    {
+        if (string.IsNullOrEmpty(status)) return "badge-status-pending";
+        if (status.Contains("Hủy") || status.Contains("hủy")) return "badge-status-cancelled";
+        if (status.Contains("Hoàn thành") || status.Contains("Đã giao")) return "badge-status-done";
+        if (status.Contains("Đang giao")) return "badge-status-shipping";
+        if (status.Contains("xác nhận")) return "badge-status-confirmed";
+        return "badge-status-pending";
+    }
+}
+
+<div class="lesson-head">
+    <div>
+        <span class="eyebrow">VẬN HÀNH BÁN HÀNG &amp; GIAO NHẬN</span>
+        <h2>Quản lý đơn hàng &amp; Hóa đơn</h2>
+        <p class="muted">Duyệt đơn hàng, cập nhật tiến trình giao lắp, in hóa đơn và tra cứu lịch sử mua sắm của khách hàng.</p>
+    </div>
+    <div class="export-bar">
+        <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "donhang" })">Xuất Excel</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("XuatXml", new { loai = "donhang" })">Xuất XML</a>
+        <a class="btn btn-light btn-sm" target="_blank" href="@Url.Action("XemXslt", new { loai = "donhang" })">Xem XSLT ↗</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("TaiXslt", new { loai = "donhang" })">Tải .xslt</a>
+    </div>
+</div>
+
+@if (TempData["AdminMsg"] != null)
+{
+    <div class="admin-notice" role="status">@TempData["AdminMsg"]</div>
+}
+
+<div class="order-toolbar" role="tablist">
+    <a class="btn @(mode == "manage" ? "btn-primary" : "btn-light") btn-sm" href="@Url.Action("DonHang", new { view = "manage" })">Tất cả đơn hàng (@allOrders.Count)</a>
+    <a class="btn @(mode == "order" ? "btn-primary" : "btn-light") btn-sm" href="@Url.Action("DonHang", new { view = "order" })">Tra cứu chi tiết đơn</a>
+    <a class="btn @(mode == "customers" ? "btn-primary" : "btn-light") btn-sm" href="@Url.Action("DonHang", new { view = "customers" })">Thống kê khách hàng</a>
+    <a class="btn @(mode == "items" ? "btn-primary" : "btn-light") btn-sm" href="@Url.Action("DonHang", new { view = "items" })">Bảng giá mặt hàng</a>
+</div>
+
+@if (mode == "manage")
+{
+    <section class="admin-card">
+        <div class="card-header-row">
+            <div>
+                <h3>Danh sách đơn hàng</h3>
+                <p class="muted">Trạng thái sau khi cập nhật sẽ đồng bộ ngay trên trang Theo dõi đơn hàng của khách.</p>
+            </div>
+        </div>
+
+        <div class="status-pills">
+            <a class="status-filter-pill @(currentStatus == "All" ? "active" : "")" href="@Url.Action("DonHang", new { view = "manage", trangThai = "All" })">Tất cả</a>
+            @foreach (var st in statuses)
+            {
+                <a class="status-filter-pill @(currentStatus == st ? "active" : "")" href="@Url.Action("DonHang", new { view = "manage", trangThai = st })">@st</a>
+            }
+        </div>
+
+        @if (allOrders.Count == 0)
+        {
+            <div class="empty-box">Không có đơn hàng nào ở trạng thái đã chọn.</div>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Đơn hàng</th>
+                            <th>Khách hàng &amp; Giao nhận</th>
+                            <th>Thanh toán &amp; Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align:right">Thao tác &amp; Xuất hóa đơn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in allOrders)
+                        {
+                            <tr>
+                                <td style="white-space:nowrap">
+                                    <span class="badge-pill badge-code">@order.MaDH</span>
+                                    <span class="table-prod-sub" style="margin-top:5px;">@order.NgayDat</span>
+                                </td>
+                                <td>
+                                    <span class="table-prod-name">@order.TenKhachHang</span>
+                                    <span class="table-prod-sub">@order.SoDienThoai · @order.DiaChiGiaoHang</span>
+                                </td>
+                                <td>
+                                    <span class="price-cell" style="display:block;font-size:15px;">@order.TongThanhToan.ToString("N0") ₫</span>
+                                    <span class="table-prod-sub">@order.TongSoLuong sp · @order.PhuongThucThanhToan</span>
+                                </td>
+                                <td><span class="badge-pill @OrderBadge(order.TrangThai)">@order.TrangThai</span></td>
+                                <td style="text-align:right">
+                                    <div style="display:inline-flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                                        @if (canEditOrders)
+                                        {
+                                            <form class="status-inline-form" method="post" action="@Url.Action("CapNhatTrangThai")">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="maDH" value="@order.MaDH" />
+                                                <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+                                                <select name="trangThai" aria-label="Trạng thái đơn @order.MaDH">
+                                                    @foreach (var st in statuses)
+                                                    {
+                                                        <option value="@st" @(order.TrangThai == st ? "selected" : "")>@st</option>
+                                                    }
+                                                </select>
+                                                <button class="btn btn-primary btn-sm" type="submit">Lưu</button>
+                                            </form>
+                                        }
+                                        <div class="table-actions">
+                                            <a class="btn btn-light btn-sm" href="@Url.Action("DonHang", new { view = "order", maDH = order.MaDH })">Chi tiết</a>
+                                            <a class="btn btn-light btn-sm" target="_blank" href="@Url.Action("InHoaDon", new { maDH = order.MaDH })">Hóa đơn</a>
+                                            <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "hoadon", maDH = order.MaDH })" title="Xuất Form Excel hóa đơn @order.MaDH">Excel</a>
+                                            <a class="btn btn-light btn-sm" href="@Url.Action("XuatXml", new { loai = "hoadon", maDH = order.MaDH })" title="Xuất XML hóa đơn @order.MaDH">XML</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+else if (mode == "customers")
+{
+    <section class="admin-card">
+        <div class="card-header-row">
+            <div>
+                <h3>Thống kê mua sắm theo khách hàng</h3>
+                <p class="muted">Tổng hợp số đơn hàng và giá trị chi tiêu của từng khách hàng thành viên.</p>
+            </div>
+            <span class="badge-pill badge-cat">@customers.Count khách hàng</span>
+        </div>
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Mã KH</th>
+                        <th>Họ tên</th>
+                        <th>Email &amp; SĐT</th>
+                        <th>Địa chỉ</th>
+                        <th>Số đơn</th>
+                        <th>Tổng chi tiêu</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in customers)
+                    {
+                        ChamNha.Models.CustomerOrderStat stat;
+                        customerStats.TryGetValue(customer.MaKH, out stat);
+                        var soDon = stat != null ? stat.SoDonHang : 0;
+                        var chiTieu = stat != null ? stat.TongChiTieu : 0m;
+                        <tr>
+                            <td><span class="badge-pill badge-code">@customer.MaKH</span></td>
+                            <td><span class="table-prod-name">@customer.HoTen</span></td>
+                            <td>
+                                <span class="table-prod-name">@customer.Email</span>
+                                <span class="table-prod-sub">@customer.SoDienThoai</span>
+                            </td>
+                            <td>@customer.DiaChi</td>
+                            <td><span class="badge-pill @(soDon > 0 ? "badge-stock-ok" : "badge-code")">@soDon đơn</span></td>
+                            <td class="price-cell">@chiTieu.ToString("N0") ₫</td>
+                            <td>
+                                <a class="btn btn-light btn-sm" href="@Url.Action("DonHang", new { view = "order", maKH = customer.MaKH })">Xem đã mua</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+else if (mode == "items")
+{
+    <section class="admin-card">
+        <div class="card-header-row">
+            <h3>Bảng giá mặt hàng hiện hành</h3>
+            <span class="badge-pill badge-cat">@items.Count mặt hàng</span>
+        </div>
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Mã SP</th>
+                        <th>Tên mặt hàng</th>
+                        <th>Danh mục</th>
+                        <th>Đơn giá</th>
+                        <th>Tồn kho</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in items)
+                    {
+                        var stClass = item.SoLuongTon == 0 ? "badge-stock-out" : (item.SoLuongTon <= 6 ? "badge-stock-low" : "badge-stock-ok");
+                        <tr>
+                            <td><span class="badge-pill badge-code">@item.MaSP</span></td>
+                            <td><span class="table-prod-name">@item.TenSP</span></td>
+                            <td><span class="badge-pill badge-cat">@item.DanhMuc</span></td>
+                            <td class="price-cell">@item.GiaBan.ToString("N0") ₫</td>
+                            <td><span class="badge-pill @stClass">@item.SoLuongTon sp</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+else
+{
+    <section class="admin-card">
+        <form class="order-form" method="get" action="@Url.Action("DonHang")">
+            <input type="hidden" name="view" value="order" />
+            <div>
+                <label for="orderSelect">Chọn mã đơn hàng cần tra cứu</label>
+                <select id="orderSelect" name="maDH">
+                    <option value="">-- Chọn đơn hàng --</option>
+                    @foreach (var code in orderNumbers)
+                    {
+                        <option value="@code" @(Model.SelectedOrder == code ? "selected" : "")>@code</option>
+                    }
+                </select>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.SelectedCustomer))
+            {
+                <input type="hidden" name="maKH" value="@Model.SelectedCustomer" />
+            }
+            <button class="btn btn-primary" type="submit">Xem chi tiết đơn</button>
+            @if (!string.IsNullOrWhiteSpace(Model.SelectedOrder))
+            {
+                <a class="btn btn-light" target="_blank" href="@Url.Action("InHoaDon", new { maDH = Model.SelectedOrder })">In hóa đơn ↗</a>
+            }
+        </form>
+    </section>
+
+    <div class="order-grid">
+        <section class="admin-card">
+            <h3>Chi tiết đơn hàng @(string.IsNullOrWhiteSpace(Model.SelectedOrder) ? "" : "· " + Model.SelectedOrder)</h3>
+            @if (Model.OrderDetails != null && Model.OrderDetails.Any())
+            {
+                <div class="order-meta">
+                    <span>Khách hàng: <strong>@Model.OrderCustomerName</strong></span>
+                    <span>Ngày đặt: <strong>@Model.OrderDate</strong></span>
+                    <span>Trạng thái: <span class="badge-pill @OrderBadge(Model.OrderStatus)">@Model.OrderStatus</span></span>
+                </div>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã SP</th>
+                                <th>Mặt hàng</th>
+                                <th>SL</th>
+                                <th>Đơn giá</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.OrderDetails)
+                            {
+                                <tr>
+                                    <td><span class="badge-pill badge-code">@row.MaSP</span></td>
+                                    <td><span class="table-prod-name">@row.TenSP</span></td>
+                                    <td>@row.SoLuong</td>
+                                    <td>@row.DonGia.ToString("N0") ₫</td>
+                                    <td class="price-cell">@row.ThanhTien.ToString("N0") ₫</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="order-total-bar">
+                    <span>Tổng giá trị đơn hàng:</span>
+                    <span class="total">@Model.OrderTotal.ToString("N0") ₫</span>
+                </div>
+            }
+            else
+            {
+                <div class="empty-box">Chọn một mã đơn hàng ở thanh phía trên để xem chi tiết sản phẩm và tổng thanh toán.</div>
+            }
+        </section>
+
+        <section class="admin-card">
+            <h3>Tổng hợp mặt hàng theo khách hàng</h3>
+            <form class="order-form" method="get" action="@Url.Action("DonHang")" style="margin-bottom:16px;">
+                <input type="hidden" name="view" value="order" />
+                @if (!string.IsNullOrWhiteSpace(Model.SelectedOrder))
+                {
+                    <input type="hidden" name="maDH" value="@Model.SelectedOrder" />
+                }
+                <div>
+                    <label for="customerSelect">Chọn khách hàng</label>
+                    <select id="customerSelect" name="maKH">
+                        <option value="">-- Chọn khách hàng --</option>
+                        @foreach (var customer in customers)
+                        {
+                            <option value="@customer.MaKH" @(Model.SelectedCustomer == customer.MaKH ? "selected" : "")>@customer.MaKH — @customer.HoTen</option>
+                        }
+                    </select>
+                </div>
+                <button class="btn btn-dark" type="submit">Xem đã mua</button>
+            </form>
+
+            @if (!string.IsNullOrWhiteSpace(Model.SelectedCustomer))
+            {
+                <div class="order-meta">
+                    <span>Khách hàng: <strong>@Model.CustomerName</strong></span>
+                    <span>Số mặt hàng: <strong>@Model.CustomerItems.Count</strong></span>
+                </div>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã SP</th>
+                                <th>Mặt hàng</th>
+                                <th>Số lượng</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.CustomerItems)
+                            {
+                                <tr>
+                                    <td><span class="badge-pill badge-code">@row.MaSP</span></td>
+                                    <td><span class="table-prod-name">@row.TenSP</span></td>
+                                    <td>@row.SoLuong</td>
+                                    <td class="price-cell">@row.ThanhTien.ToString("N0") ₫</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="order-total-bar">
+                    <span>Tổng đã mua:</span>
+                    <span class="total">@Model.CustomerTotal.ToString("N0") ₫</span>
+                </div>
+            }
+            else
+            {
+                <div class="empty-box">Chọn khách hàng để thống kê tổng hợp các mặt hàng đã mua.</div>
+            }
+        </section>
+    </div>
+}

@@ -1,0 +1,155 @@
+@model ChamNha.Models.AdminConsultationsViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Tư vấn & Đánh giá";
+    var tab = Model.ActiveTab ?? "consult";
+    var consults = Model.Consultations ?? new List<ChamNha.Models.LienHeTuVan>();
+    var reviews = Model.Reviews ?? new List<ChamNha.Models.DanhGiaSanPham>();
+}
+
+<div class="admin-welcome">
+    <div>
+        <span class="eyebrow">CHĂM SÓC KHÁCH HÀNG</span>
+        <h2>Lịch hẹn tư vấn &amp; Đánh giá sản phẩm</h2>
+        <p class="muted">Tiếp nhận yêu cầu tư vấn thiết kế showroom và kiểm duyệt phản hồi của khách hàng.</p>
+    </div>
+    <div class="export-bar">
+        <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = tab == "reviews" ? "danhgia" : "tuvan" })">Xuất Excel</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("XuatXml", new { loai = tab == "reviews" ? "danhgia" : "tuvan" })">Xuất XML</a>
+    </div>
+</div>
+
+@if (TempData["AdminMsg"] != null)
+{
+    <div class="admin-notice" role="status">@TempData["AdminMsg"]</div>
+}
+
+<div class="order-toolbar" role="tablist">
+    <a class="btn @(tab == "consult" ? "btn-primary" : "btn-light") btn-sm" href="@Url.Action("TuVan", new { tab = "consult" })">Yêu cầu tư vấn (@consults.Count)</a>
+    <a class="btn @(tab == "reviews" ? "btn-primary" : "btn-light") btn-sm" href="@Url.Action("TuVan", new { tab = "reviews" })">Đánh giá sản phẩm (@reviews.Count)</a>
+</div>
+
+@if (tab == "consult")
+{
+    <section class="admin-card">
+        <div class="card-header-row">
+            <h3>Danh sách yêu cầu tư vấn Showroom</h3>
+            <span class="muted">Ghi nhận trực tiếp từ biểu mẫu Liên hệ của khách hàng</span>
+        </div>
+
+        @if (consults.Count == 0)
+        {
+            <div class="empty-box">Chưa có yêu cầu tư vấn nào.</div>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Mã</th>
+                            <th>Khách hàng</th>
+                            <th>Không gian &amp; Nhu cầu</th>
+                            <th>Thời gian gửi</th>
+                            <th>Trạng thái</th>
+                            <th>Xử lý</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in consults)
+                        {
+                            var badgeClass = item.TrangThai == "Hoàn tất" ? "badge-stock-ok" : (item.TrangThai == "Đã liên hệ" ? "badge-status-shipping" : "badge-status-pending");
+                            <tr>
+                                <td><span class="badge-pill badge-code">@item.MaLH</span></td>
+                                <td>
+                                    <span class="table-prod-name">@item.HoTen</span>
+                                    <span class="table-prod-sub">@item.SoDienThoai</span>
+                                </td>
+                                <td>
+                                    <span class="badge-pill badge-cat" style="margin-bottom:4px;">@item.KhongGian</span>
+                                    <div style="font-size:13px;color:var(--ad-ink-2);max-width:360px;">@item.GhiChu</div>
+                                </td>
+                                <td style="white-space:nowrap">@item.NgayGui</td>
+                                <td><span class="badge-pill @badgeClass">@item.TrangThai</span></td>
+                                <td>
+                                    <div class="table-actions">
+                                        <form class="status-inline-form" method="post" action="@Url.Action("CapNhatLienHe")">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="maLH" value="@item.MaLH" />
+                                            <select name="trangThai">
+                                                <option value="Chờ tư vấn" @(item.TrangThai == "Chờ tư vấn" ? "selected" : "")>Chờ tư vấn</option>
+                                                <option value="Đã liên hệ" @(item.TrangThai == "Đã liên hệ" ? "selected" : "")>Đã liên hệ</option>
+                                                <option value="Hoàn tất" @(item.TrangThai == "Hoàn tất" ? "selected" : "")>Hoàn tất</option>
+                                            </select>
+                                            <button class="btn btn-primary btn-sm" type="submit">Lưu</button>
+                                        </form>
+                                        <form method="post" action="@Url.Action("XoaLienHe")" style="margin:0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="maLH" value="@item.MaLH" />
+                                            <button class="btn btn-danger-outline btn-sm" type="submit" onclick="return confirm('Xóa yêu cầu tư vấn @item.MaLH?');">Xóa</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+else
+{
+    <section class="admin-card">
+        <div class="card-header-row">
+            <h3>Đánh giá từ khách hàng</h3>
+            <span class="muted">Hiển thị công khai trên trang Chi tiết sản phẩm</span>
+        </div>
+
+        @if (reviews.Count == 0)
+        {
+            <div class="empty-box">Chưa có đánh giá sản phẩm nào.</div>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Mã</th>
+                            <th>Sản phẩm</th>
+                            <th>Khách hàng</th>
+                            <th>Đánh giá</th>
+                            <th>Nội dung nhận xét</th>
+                            <th>Ngày</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var rv in reviews)
+                        {
+                            <tr>
+                                <td><span class="badge-pill badge-code">@rv.MaDG</span></td>
+                                <td>
+                                    <span class="table-prod-name">@rv.TenSP</span>
+                                    <span class="table-prod-sub">@rv.MaSP</span>
+                                </td>
+                                <td>@rv.TenKhachHang</td>
+                                <td style="color:#C7923E;white-space:nowrap;letter-spacing:1px;">@(new string('★', rv.SoSao))@(new string('☆', 5 - rv.SoSao))</td>
+                                <td style="max-width:360px;">@rv.NoiDung</td>
+                                <td style="white-space:nowrap">@rv.NgayDanhGia</td>
+                                <td>
+                                    <form method="post" action="@Url.Action("XoaDanhGia")" style="margin:0">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="maDG" value="@rv.MaDG" />
+                                        <button class="btn btn-danger-outline btn-sm" type="submit" onclick="return confirm('Gỡ đánh giá @rv.MaDG?');">Gỡ bỏ</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

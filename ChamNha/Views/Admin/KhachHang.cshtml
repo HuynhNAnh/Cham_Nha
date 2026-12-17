@@ -1,0 +1,111 @@
+@model ChamNha.Models.AdminCustomersViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Quản lý khách hàng";
+    var customers = Model.Customers ?? new List<ChamNha.Models.KhachHang>();
+    var stats = Model.CustomerStats ?? new Dictionary<string, ChamNha.Models.CustomerOrderStat>();
+    var currentRole = Session["Role"] as string ?? "";
+    var canAddCustomer = currentRole == "Admin" || currentRole == "Sales";
+}
+
+<div class="admin-welcome">
+    <div>
+        <span class="eyebrow">QUẢN TRỊ QUAN HỆ KHÁCH HÀNG (CRM)</span>
+        <h2>Danh sách khách hàng thành viên</h2>
+        <p class="muted">Quản lý thông tin liên hệ, phân hạng thân thiết theo doanh số và tra cứu lịch sử mua sắm.</p>
+    </div>
+    <div class="export-bar">
+        <a class="btn btn-excel btn-sm" href="@Url.Action("XuatExcel", new { loai = "khachhang" })">Xuất Excel</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("XuatXml", new { loai = "khachhang" })">Xuất XML</a>
+        <a class="btn btn-light btn-sm" target="_blank" href="@Url.Action("XemXslt", new { loai = "khachhang" })">Xem XSLT ↗</a>
+        <a class="btn btn-light btn-sm" href="@Url.Action("TaiXslt", new { loai = "khachhang" })">Tải .xslt</a>
+    </div>
+</div>
+
+@if (TempData["AdminMsg"] != null)
+{
+    <div class="admin-notice" role="status">@TempData["AdminMsg"]</div>
+}
+
+@if (canAddCustomer)
+{
+    <section class="admin-card">
+        <details class="admin-collapse">
+            <summary>
+                <span>Tạo hồ sơ khách hàng mới tại showroom</span>
+                <span class="collapse-hint">+ Thêm khách hàng</span>
+            </summary>
+            <form method="post" action="@Url.Action("ThemKhachHang")">
+                @Html.AntiForgeryToken()
+                <div class="product-form-grid cols-3">
+                    <div class="field-item"><label>Họ và tên *</label><input name="HoTen" required placeholder="Nguyễn Văn A" /></div>
+                    <div class="field-item"><label>Email *</label><input type="email" name="Email" required placeholder="khachhang@email.com" /></div>
+                    <div class="field-item"><label>Số điện thoại *</label><input name="SoDienThoai" required placeholder="0905 xxx xxx" /></div>
+                    <div class="field-item"><label>Địa chỉ</label><input name="DiaChi" placeholder="Quận/Huyện, Thành phố" /></div>
+                    <div class="field-item"><label>Mật khẩu mặc định *</label><input type="password" name="MatKhau" value="123456" minlength="6" required /></div>
+                </div>
+                <button class="btn btn-primary" type="submit">Lưu hồ sơ khách hàng</button>
+            </form>
+        </details>
+    </section>
+}
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <div>
+            <h3>Thành viên hệ thống (@customers.Count)</h3>
+            <p class="muted">Khách hàng tự động lên hạng Thân thiết từ 10 triệu và VIP từ 30 triệu.</p>
+        </div>
+        <form class="toolbar" method="get" action="@Url.Action("KhachHang")">
+            <input name="q" value="@Model.Query" placeholder="Tìm tên, email, SĐT hoặc mã KH..." />
+            <button class="btn btn-primary" type="submit">Tìm kiếm</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Query))
+            {
+                <a class="btn btn-light" href="@Url.Action("KhachHang")">Bỏ lọc</a>
+            }
+        </form>
+    </div>
+
+    <div class="table-scroll">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Mã KH</th>
+                    <th>Khách hàng</th>
+                    <th>Liên hệ</th>
+                    <th>Địa chỉ</th>
+                    <th>Hạng thành viên</th>
+                    <th>Đơn hàng</th>
+                    <th>Tổng chi tiêu</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in customers)
+                {
+                    ChamNha.Models.CustomerOrderStat st;
+                    stats.TryGetValue(c.MaKH, out st);
+                    var orders = st != null ? st.SoDonHang : 0;
+                    var spend = st != null ? st.TongChiTieu : 0m;
+                    var tier = spend >= 30000000m ? "VIP" : (spend >= 10000000m ? "Thân thiết" : "Thành viên");
+                    var tierClass = spend >= 30000000m ? "badge-status-confirmed" : (spend >= 10000000m ? "badge-stock-ok" : "badge-code");
+                    <tr>
+                        <td><span class="badge-pill badge-code">@c.MaKH</span></td>
+                        <td><span class="table-prod-name">@c.HoTen</span></td>
+                        <td>
+                            <span class="table-prod-name">@c.Email</span>
+                            <span class="table-prod-sub">@c.SoDienThoai</span>
+                        </td>
+                        <td>@c.DiaChi</td>
+                        <td><span class="badge-pill @tierClass">@tier</span></td>
+                        <td>@orders đơn</td>
+                        <td class="price-cell">@spend.ToString("N0") ₫</td>
+                        <td>
+                            <a class="btn btn-light btn-sm" href="@Url.Action("DonHang", new { view = "order", maKH = c.MaKH })">Lịch sử mua</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

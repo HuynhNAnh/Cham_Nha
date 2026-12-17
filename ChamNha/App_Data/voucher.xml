@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Vouchers>
+  <Voucher>
+    <MaVoucher>CHAMNHA10</MaVoucher>
+    <MoTa>Giảm 10% cho đơn hàng nội thất từ 5.000.000 ₫ (tối đa 2.000.000 ₫)</MoTa>
+    <LoaiGiam>PhanTram</LoaiGiam>
+    <GiaTri>10</GiaTri>
+    <GiamToiDa>2000000</GiamToiDa>
+    <DonToiThieu>5000000</DonToiThieu>
+    <SoLuotConLai>50</SoLuotConLai>
+    <TrangThai>Hoạt động</TrangThai>
+  </Voucher>
+  <Voucher>
+    <MaVoucher>WELCOME500</MaVoucher>
+    <MoTa>Giảm trực tiếp 500.000 ₫ cho thành viên mới với đơn từ 3.000.000 ₫</MoTa>
+    <LoaiGiam>TienMat</LoaiGiam>
+    <GiaTri>500000</GiaTri>
+    <GiamToiDa>500000</GiamToiDa>
+    <DonToiThieu>3000000</DonToiThieu>
+    <SoLuotConLai>100</SoLuotConLai>
+    <TrangThai>Hoạt động</TrangThai>
+  </Voucher>
+  <Voucher>
+    <MaVoucher>TANGGIA1TR</MaVoucher>
+    <MoTa>Ưu đãi tân gia giảm 1.000.000 ₫ cho đơn hàng từ 15.000.000 ₫</MoTa>
+    <LoaiGiam>TienMat</LoaiGiam>
+    <GiaTri>1000000</GiaTri>
+    <GiamToiDa>1000000</GiamToiDa>
+    <DonToiThieu>15000000</DonToiThieu>
+    <SoLuotConLai>30</SoLuotConLai>
+    <TrangThai>Hoạt động</TrangThai>
+  </Voucher>
+</Vouchers>

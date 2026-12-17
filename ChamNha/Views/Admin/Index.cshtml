@@ -1,0 +1,224 @@
+﻿@model ChamNha.Models.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Tổng quan hệ thống";
+    var maxCatVal = Model.CategoryStats != null && Model.CategoryStats.Count > 0
+        ? Math.Max(1m, Model.CategoryStats.Max(x => x.GiaTriTon))
+        : 1m;
+    var role = Session["Role"] as string ?? "";
+    var canApproveOrders = role == "Admin" || role == "Sales";
+    var canViewOrders = canApproveOrders || role == "Accountant";
+    var canEditProducts = role == "Admin" || role == "Warehouse";
+}
+
+@functions {
+    string OrderBadge(string status)
+    {
+        if (string.IsNullOrEmpty(status)) return "badge-status-pending";
+        if (status.Contains("Hủy") || status.Contains("hủy")) return "badge-status-cancelled";
+        if (status.Contains("Hoàn thành") || status.Contains("Đã giao")) return "badge-status-done";
+        if (status.Contains("Đang giao")) return "badge-status-shipping";
+        if (status.Contains("xác nhận")) return "badge-status-confirmed";
+        return "badge-status-pending";
+    }
+}
+
+<div class="admin-welcome">
+    <div>
+        <span class="eyebrow">TRUNG TÂM ĐIỀU HÀNH KINH DOANH</span>
+        <h2>Quản lý Nội Thất Chạm Nhà</h2>
+        <p class="muted">Theo dõi doanh thu, xử lý đơn hàng, chăm sóc khách hàng và kiểm soát tồn kho showroom.</p>
+    </div>
+</div>
+
+@if (TempData["AdminMsg"] != null)
+{
+    <div class="admin-notice" role="status">@TempData["AdminMsg"]</div>
+}
+
+<section class="analytics-grid" aria-label="Chỉ số kinh doanh">
+    <div class="analytics-card">
+        <div>
+            <span class="kpi-label">Tổng doanh thu</span>
+            <strong class="kpi-value" style="font-size:21px;color:var(--ad-brand);white-space:nowrap;">@Model.TotalRevenue.ToString("N0") ₫</strong>
+            <span class="kpi-sub">Từ các đơn hàng hợp lệ</span>
+        </div>
+        <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10"></path><path d="M15 9.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2"></path></svg>
+        </span>
+    </div>
+
+    <div class="analytics-card">
+        <div>
+            <span class="kpi-label">Đơn hàng</span>
+            <strong class="kpi-value">@Model.TotalOrders</strong>
+            <span class="kpi-sub">@Model.PendingOrders đơn đang chờ duyệt</span>
+        </div>
+        <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="9" x2="17" y2="9"></line><line x1="7" y1="13" x2="13" y2="13"></line></svg>
+        </span>
+    </div>
+
+    <div class="analytics-card">
+        <div>
+            <span class="kpi-label">Sản phẩm &amp; Tồn kho</span>
+            <strong class="kpi-value">@Model.Products.Count <span style="font-size:15px;font-weight:400;color:var(--ad-muted);">/ @Model.TotalStock sp</span></strong>
+            <span class="kpi-sub">@Model.LowStockCount mẫu tồn kho thấp</span>
+        </div>
+        <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"></path><polyline points="3 8 12 13 21 8"></polyline><line x1="12" y1="13" x2="12" y2="21"></line></svg>
+        </span>
+    </div>
+
+    <div class="analytics-card">
+        <div>
+            <span class="kpi-label">Khách hàng &amp; Tư vấn</span>
+            <strong class="kpi-value">@Model.TotalCustomers</strong>
+            <span class="kpi-sub">@Model.PendingConsultations lịch tư vấn chờ gọi · @Model.ActiveVouchers voucher</span>
+        </div>
+        <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </span>
+    </div>
+</section>
+
+<div class="lesson-grid" style="grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);">
+    <section class="admin-card">
+        <div class="card-header-row">
+            <div>
+                <h3>Đơn hàng mới nhất</h3>
+                <p class="muted">Duyệt nhanh hoặc xem chi tiết các đơn khách vừa đặt.</p>
+            </div>
+        </div>
+
+        @if (Model.RecentOrders == null || Model.RecentOrders.Count == 0)
+        {
+            <div class="empty-box">Chưa có đơn hàng nào.</div>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Đơn hàng</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align:right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                        <span class="badge-pill badge-code">@order.MaDH</span>
+                                        <span class="table-prod-name">@order.TenKhachHang</span>
+                                    </div>
+                                    <span class="table-prod-sub">@order.NgayDat · @order.TongSoLuong sản phẩm</span>
+                                </td>
+                                <td class="price-cell">@order.TongThanhToan.ToString("N0") ₫</td>
+                                <td><span class="badge-pill @OrderBadge(order.TrangThai)">@order.TrangThai</span></td>
+                                <td style="text-align:right">
+                                    @if (canApproveOrders && string.Equals(order.TrangThai, "Chờ duyệt", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <form method="post" action="@Url.Action("CapNhatTrangThai")" style="margin:0;display:inline-block">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="maDH" value="@order.MaDH" />
+                                            <input type="hidden" name="trangThai" value="Đã xác nhận" />
+                                            <input type="hidden" name="returnUrl" value="@Url.Action("Index")" />
+                                            <button class="btn btn-primary btn-sm" type="submit">Duyệt</button>
+                                        </form>
+                                    }
+                                    else if (canViewOrders)
+                                    {
+                                        <a class="btn btn-light btn-sm" href="@Url.Action("DonHang", new { maDH = order.MaDH })">Xem</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="admin-card">
+        <div class="card-header-row">
+            <div>
+                <h3>Giá trị tồn kho theo không gian</h3>
+                <p class="muted">Phân bổ tài sản hàng hóa theo từng dòng nội thất.</p>
+            </div>
+        </div>
+
+        <div class="chart-bars">
+            @foreach (var cat in Model.CategoryStats.OrderByDescending(x => x.GiaTriTon))
+            {
+                var pct = (int)Math.Max(6, Math.Round((double)(cat.GiaTriTon / maxCatVal * 100m)));
+                <div>
+                    <div class="chart-row-head">
+                        <strong>@cat.DanhMuc <small style="font-weight:400;color:var(--ad-muted);">(@cat.SoSanPham mẫu · @cat.TongTon sp)</small></strong>
+                        <span>@cat.GiaTriTon.ToString("N0") ₫</span>
+                    </div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="width:@(pct)%"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+<section class="admin-card">
+    <div class="card-header-row">
+        <h3>Sản phẩm tồn kho thấp cần lưu ý</h3>
+    </div>
+    <div class="table-scroll">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá bán</th>
+                    <th>Tồn kho</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.LowStockProducts)
+                {
+                    var badgeClass = item.SoLuongTon == 0 ? "badge-stock-out" : (item.SoLuongTon <= 6 ? "badge-stock-low" : "badge-stock-ok");
+                    <tr>
+                        <td>
+                            <div class="table-prod-cell">
+                                <img class="table-thumb" src="@Url.Action("HinhAnh", "Home", new { tenFile = item.HinhAnh })" alt="@item.TenSP" />
+                                <div>
+                                    <span class="table-prod-name">@item.TenSP</span>
+                                    <span class="table-prod-sub">@item.MaSP · @item.ChatLieu</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge-pill badge-cat">@item.DanhMuc</span></td>
+                        <td class="price-cell">@item.GiaBan.ToString("N0") ₫</td>
+                        <td><span class="badge-pill @badgeClass">@item.SoLuongTon sp</span></td>
+                        <td>
+                            @if (canEditProducts)
+                            {
+                                <a class="btn btn-light btn-sm" href="@Url.Action("SuaSanPham", new { maSP = item.MaSP })">Nhập thêm</a>
+                            }
+                            else
+                            {
+                                <span class="muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

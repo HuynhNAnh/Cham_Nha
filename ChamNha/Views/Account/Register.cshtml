@@ -1,0 +1,101 @@
+@model ChamNha.Models.RegisterViewModel
+@{
+    Layout = null;
+    ViewBag.Title = "Đăng ký tài khoản";
+    var returnUrl = ViewBag.ReturnUrl as string;
+    var bgUrl = Url.Action("HinhAnh", "Home", new { tenFile = "BanAnGoOcCho.jpg" });
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đăng ký thành viên — Chạm Nhà</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+    @Styles.Render("~/Content/css")
+</head>
+<body>
+    <div class="auth-fullscreen">
+        <div class="auth-fullscreen-bg" style="background-image:url('@bgUrl');"></div>
+        <div class="auth-fullscreen-tint"></div>
+
+        <div class="auth-modal-shell">
+            <a class="auth-modal-close" href="@Url.Action("Index", "Home")" aria-label="Về trang chủ" title="Về trang chủ">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </a>
+
+            <div class="auth-modal-visual" style="background-image:url('@bgUrl');">
+                <a class="auth-modal-brand" href="@Url.Action("Index", "Home")">CHẠM <span>NHÀ</span></a>
+                <div class="auth-modal-quote">
+                    <span class="eyebrow" style="color:#D1AB84;margin-bottom:10px;">QUYỀN LỢI THÀNH VIÊN</span>
+                    <h2>Khởi đầu hành trình kiến tạo tổ ấm.</h2>
+                    <p>Tạo tài khoản miễn phí để đặt hàng nhanh chóng, lưu địa chỉ giao nhận, nhận mã ưu đãi và theo dõi đơn hàng trực tuyến.</p>
+                </div>
+            </div>
+
+            <div class="auth-modal-body">
+                <div class="auth-tabs">
+                    <a class="auth-tab" href="@Url.Action("Login", "Account", new { returnUrl = returnUrl })">Đăng nhập</a>
+                    <a class="auth-tab active" href="@Url.Action("Register", "Account", new { returnUrl = returnUrl })">Đăng ký thành viên</a>
+                </div>
+
+                <h1>Tạo tài khoản mới</h1>
+                <p class="login-subtitle">Chỉ mất 30 giây để trở thành thành viên của Nội Thất Chạm Nhà.</p>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="login-error" role="alert">@ViewBag.Error</div>
+                }
+
+                <form method="post" action="@Url.Action("Register", "Account")">
+                    @Html.AntiForgeryToken()
+                    @if (!string.IsNullOrWhiteSpace(returnUrl))
+                    {
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    }
+
+                    <div class="register-grid">
+                        <div class="field-group span-2">
+                            <label for="HoTen">Họ và tên *</label>
+                            <input id="HoTen" class="input-control" type="text" name="HoTen" value="@Model.HoTen" required placeholder="Nguyễn Minh Anh" />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="Email">Email *</label>
+                            <input id="Email" class="input-control" type="email" name="Email" value="@Model.Email" required placeholder="ban@email.com" />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="SoDienThoai">Số điện thoại *</label>
+                            <input id="SoDienThoai" class="input-control" type="tel" name="SoDienThoai" value="@Model.SoDienThoai" required placeholder="0905 xxx xxx" />
+                        </div>
+
+                        <div class="field-group span-2">
+                            <label for="DiaChi">Địa chỉ nhận hàng</label>
+                            <input id="DiaChi" class="input-control" type="text" name="DiaChi" value="@Model.DiaChi" placeholder="Số nhà, đường, quận/huyện, thành phố" />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="MatKhau">Mật khẩu *</label>
+                            <input id="MatKhau" class="input-control" type="password" name="MatKhau" required minlength="6" placeholder="Tối thiểu 6 ký tự" />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="XacNhanMatKhau">Xác nhận mật khẩu *</label>
+                            <input id="XacNhanMatKhau" class="input-control" type="password" name="XacNhanMatKhau" required minlength="6" placeholder="Nhập lại mật khẩu" />
+                        </div>
+                    </div>
+
+                    <button class="btn primary login-button" type="submit">Hoàn tất đăng ký</button>
+                </form>
+
+                <div class="login-foot-note">
+                    Đã có tài khoản? <a href="@Url.Action("Login", "Account", new { returnUrl = returnUrl })">Đăng nhập tại đây</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

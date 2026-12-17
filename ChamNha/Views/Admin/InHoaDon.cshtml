@@ -1,0 +1,105 @@
+@model ChamNha.Models.OrderSummaryViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hóa đơn @Model.MaDH — Nội Thất Chạm Nhà</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 36px 20px; background: #FAF7F2; color: #1F1D1A; font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.65; }
+        .invoice { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid #EAE2D7; border-radius: 18px; padding: 44px 48px; box-shadow: 0 14px 40px rgba(31, 29, 26, 0.06); }
+        .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid #DFD4C6; }
+        .brand { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 500; letter-spacing: 0.14em; }
+        .brand span { color: #7A5434; }
+        .inv-head h1 { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 400; color: #7A5434; margin: 8px 0 4px; line-height: 1.1; }
+        .muted { color: #756B60; font-size: 13px; font-weight: 300; }
+        .actions { display: flex; gap: 8px; }
+        .btn { padding: 9px 18px; border-radius: 999px; border: 1px solid #D4C7B6; background: #fff; color: #1F1D1A; font-size: 13px; text-decoration: none; cursor: pointer; }
+        .btn-primary { background: #7A5434; border-color: #7A5434; color: #fff; }
+        .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; padding: 20px 24px; background: #FAF7F2; border-radius: 12px; margin-bottom: 26px; }
+        .meta-grid small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #847A6E; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 22px; }
+        th { background: #F6F1EA; color: #6B5D4F; text-align: left; padding: 12px 14px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; border-top: 1px solid #E5DBCE; border-bottom: 1px solid #DFD4C6; }
+        td { padding: 14px; border-bottom: 1px solid #F1EAE0; }
+        .num { text-align: right; white-space: nowrap; }
+        .totals { max-width: 340px; margin-left: auto; display: grid; gap: 10px; padding-top: 8px; }
+        .tot-row { display: flex; justify-content: space-between; color: #554E46; }
+        .tot-grand { padding-top: 12px; border-top: 1px solid #DFD4C6; align-items: baseline; }
+        .tot-grand strong { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 500; color: #7A5434; }
+        .inv-foot { margin-top: 36px; padding-top: 18px; border-top: 1px dashed #DFD4C6; display: flex; justify-content: space-between; font-size: 12.5px; color: #847A6E; }
+        @@media print { body { background: #fff; padding: 0; } .invoice { border: 0; box-shadow: none; padding: 0; } .actions { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="invoice">
+        <div class="inv-head">
+            <div>
+                <div class="brand">CHẠM <span>NHÀ</span></div>
+                <h1>Hóa Đơn Bán Hàng</h1>
+                <div class="muted">248 Nguyễn Văn Linh, Hải Châu, Đà Nẵng · Hotline: 0905 123 456</div>
+            </div>
+            <div class="actions">
+                <a class="btn" href="@Url.Action("DonHang", "Admin")">← Quay lại</a>
+                <a class="btn" href="@Url.Action("XuatExcel", "Admin", new { loai = "hoadon", maDH = Model.MaDH })">Excel</a>
+                <a class="btn" href="@Url.Action("XuatXml", "Admin", new { loai = "hoadon", maDH = Model.MaDH })">XML</a>
+                <a class="btn" target="_blank" href="@Url.Action("XemXslt", "Admin", new { loai = "hoadon", maDH = Model.MaDH })">XSLT</a>
+                <button class="btn btn-primary" onclick="window.print()">In hóa đơn</button>
+            </div>
+        </div>
+
+        <div class="meta-grid">
+            <div><small>Mã đơn hàng</small><span>@Model.MaDH</span></div>
+            <div><small>Ngày đặt hàng</small><span>@Model.NgayDat · Trạng thái: @Model.TrangThai</span></div>
+            <div><small>Khách hàng / Người nhận</small><span>@Model.TenKhachHang (@Model.SoDienThoai)</span></div>
+            <div><small>Phương thức thanh toán</small><span>@Model.PhuongThucThanhToan</span></div>
+            <div style="grid-column:1/-1"><small>Địa chỉ giao hàng &amp; lắp đặt</small><span>@Model.DiaChiGiaoHang</span></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Mã SP</th>
+                    <th>Tên sản phẩm</th>
+                    <th class="num">SL</th>
+                    <th class="num">Đơn giá</th>
+                    <th class="num">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.MaSP</td>
+                        <td>@item.TenSP</td>
+                        <td class="num">@item.SoLuong</td>
+                        <td class="num">@item.DonGia.ToString("N0") ₫</td>
+                        <td class="num" style="color:#7A5434">@item.ThanhTien.ToString("N0") ₫</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div class="tot-row"><span>Tạm tính</span><span>@Model.TongTienHang.ToString("N0") ₫</span></div>
+            @if (Model.GiamGia > 0)
+            {
+                <div class="tot-row" style="color:#2C6B4F"><span>Ưu đãi (@Model.MaVoucher)</span><span>-@Model.GiamGia.ToString("N0") ₫</span></div>
+            }
+            <div class="tot-row"><span>Phí vận chuyển &amp; lắp đặt</span><span>@(Model.PhiVanChuyen == 0 ? "Miễn phí" : Model.PhiVanChuyen.ToString("N0") + " ₫")</span></div>
+            <div class="tot-row tot-grand"><span>Tổng thanh toán</span><strong>@Model.TongThanhToan.ToString("N0") ₫</strong></div>
+        </div>
+
+        <div class="inv-foot">
+            <span>Cảm ơn Quý khách đã tin chọn Nội Thất Chạm Nhà.</span>
+            <span>Bảo hành chính hãng 12 – 36 tháng</span>
+        </div>
+    </div>
+</body>
+</html>
